@@ -1,6 +1,8 @@
 import { Leaf } from 'lucide-react';
+import { useLocale } from '../i18n/LocaleContext';
 
 export default function BrandLogo({ tone = 'dark', className = '' }) {
+  const { t, isFa } = useLocale();
   const light = tone === 'light';
 
   return (
@@ -10,18 +12,20 @@ export default function BrandLogo({ tone = 'dark', className = '' }) {
         aria-hidden="true"
       />
       <span
-        className={`mt-1.5 font-serif text-[13px] tracking-[0.24em] sm:text-[15px] ${
-          light ? 'text-white' : 'text-plum'
+        className={`mt-1.5 font-serif leading-none ${light ? 'text-white' : 'text-plum'} ${
+          isFa
+            ? 'text-[15px] font-bold sm:text-[17px]'
+            : 'text-[13px] tracking-[0.24em] sm:text-[15px]'
         }`}
       >
-        VELVETIQUE
+        {t('brand.first')}
       </span>
       <span
-        className={`mt-1 text-[7px] font-medium uppercase tracking-[0.48em] sm:text-[8px] ${
+        className={`mt-1 text-[8px] font-medium uppercase ${
           light ? 'text-blush' : 'text-brand'
-        }`}
+        } ${isFa ? 'text-[9px]' : 'tracking-[0.48em]'}`}
       >
-        Beauty
+        {t('brand.second')}
       </span>
     </span>
   );

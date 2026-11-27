@@ -1,4 +1,11 @@
-export default function SectionHeading({ eyebrow, title, description, action, align = 'left' }) {
+export default function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  action,
+  align = 'left',
+  id,
+}) {
   const centered = align === 'center';
 
   return (
@@ -11,11 +18,12 @@ export default function SectionHeading({ eyebrow, title, description, action, al
     >
       <div className={centered ? 'max-w-2xl' : 'max-w-xl'}>
         {eyebrow ? (
-          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-brand sm:text-[11px]">
-            {eyebrow}
-          </p>
+          <p className="text-[10px] font-semibold text-brand sm:text-[11px]">{eyebrow}</p>
         ) : null}
-        <h2 className="mt-3 font-serif text-2xl uppercase leading-tight tracking-[0.12em] text-plum sm:text-3xl lg:text-[2rem]">
+        <h2
+          id={id}
+          className="mt-2 font-serif text-2xl uppercase leading-tight tracking-[0.12em] text-plum sm:text-3xl lg:text-[2rem]"
+        >
           {title}
         </h2>
         {description ? (

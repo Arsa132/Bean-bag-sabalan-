@@ -1,6 +1,10 @@
+import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { useLocale } from '../i18n/LocaleContext';
 
 export default function PromoBanner() {
+  const { t, pick } = useLocale();
+
   return (
     <section
       id="collections"
@@ -13,38 +17,41 @@ export default function PromoBanner() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(255,255,255,0.22),transparent_60%)]"
           />
-          <div className="relative">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-white/80 sm:text-[11px]">
-              Limited Time Offer
+          <div className="relative text-start">
+            <p className="text-[10px] font-semibold text-white/80 sm:text-[11px]">
+              {t('promo.eyebrow')}
             </p>
             <h2
               id="promo-heading"
-              className="mt-4 max-w-md text-balance font-serif text-3xl leading-[1.12] text-white sm:text-4xl lg:text-[2.75rem]"
+              className="mt-4 max-w-md text-balance font-serif text-3xl leading-[1.3] text-white sm:text-4xl lg:text-[2.6rem]"
             >
-              Up to 30% Off on Best Sellers
+              {t('promo.title')}
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80 sm:text-base">
-              Glow more, spend less.
+              {t('promo.copy1')}
               <br />
-              Treat your skin today!
+              {t('promo.copy2')}
             </p>
-            <a
-              href="#best-sellers"
-              className="group mt-8 inline-flex items-center gap-2.5 rounded-lg bg-white px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-plum shadow-card transition duration-200 hover:bg-blush focus-visible:ring-offset-brand-dark"
+            <Link
+              to="/shop?collection=bestsellers"
+              className="group mt-8 inline-flex items-center gap-2.5 rounded-lg bg-white px-7 py-3.5 text-[12px] font-semibold text-plum shadow-card transition duration-200 hover:bg-blush focus-visible:ring-offset-brand-dark"
             >
-              Shop the Sale
+              {t('promo.cta')}
               <ArrowRight
-                className="h-4 w-4 transition duration-200 group-hover:translate-x-1"
+                className="h-4 w-4 transition duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
                 aria-hidden="true"
               />
-            </a>
+            </Link>
           </div>
         </div>
 
         <div className="relative min-h-[240px] sm:min-h-[300px] lg:min-h-full">
           <img
             src="https://images.unsplash.com/photo-1617897903246-719242758050?auto=format&fit=crop&w=1000&q=80"
-            alt="Brightening Body Lotion styled on a wooden table with eucalyptus sprigs"
+            alt={pick({
+              fa: 'لوسیون روشن‌کنندهٔ بدن روی میز چوبی با شاخه‌های اکالیپتوس',
+              en: 'Brightening body lotion styled on a wooden table with eucalyptus sprigs',
+            })}
             loading="lazy"
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"

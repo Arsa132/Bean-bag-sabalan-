@@ -1,45 +1,69 @@
-/** Category tiles shown in the "Shop by Category" rail. */
+/** Category tiles. Labels come from the i18n `cat.*` keys. */
 export const categories = [
   {
-    name: 'Skincare',
-    href: '#best-sellers',
+    id: 'skincare',
+    key: 'cat.skincare',
+    href: '/shop',
     image:
       'https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?auto=format&fit=crop&w=500&q=80',
-    alt: 'Row of white skincare bottles on a pale surface',
+    alt: {
+      fa: 'ردیفی از بطری‌های سفید مراقبت پوست',
+      en: 'Row of white skincare bottles on a pale surface',
+    },
   },
   {
-    name: 'Makeup',
-    href: '#best-sellers',
+    id: 'makeup',
+    key: 'cat.makeup',
+    href: '/shop',
     image:
       'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=500&q=80',
-    alt: 'Rose-gold makeup brushes, lipstick and eyeshadow palette arranged as a flat lay',
+    alt: {
+      fa: 'براش‌های آرایش رزگلد، رژ لب و پالت سایه',
+      en: 'Rose-gold makeup brushes, lipstick and eyeshadow palette',
+    },
   },
   {
-    name: 'Haircare',
-    href: '#best-sellers',
+    id: 'haircare',
+    key: 'cat.haircare',
+    href: '/shop',
     image:
       'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=500&q=80',
-    alt: 'Woman with long, glossy waves in soft daylight',
+    alt: {
+      fa: 'زنی با موهای بلند و درخشان',
+      en: 'Woman with long, glossy waves in soft daylight',
+    },
   },
   {
-    name: 'Bodycare',
-    href: '#best-sellers',
+    id: 'bodycare',
+    key: 'cat.bodycare',
+    href: '/shop',
     image:
       'https://images.unsplash.com/photo-1552046122-03184de85e08?auto=format&fit=crop&w=500&q=80',
-    alt: 'Hand reaching for an open jar of body cream',
+    alt: {
+      fa: 'دست در حال برداشتن کرم بدن از قوطی',
+      en: 'Hand reaching for an open jar of body cream',
+    },
   },
   {
-    name: 'Sun Care',
-    href: '#best-sellers',
+    id: 'suncare',
+    key: 'cat.suncare',
+    href: '/shop',
     image:
       'https://images.unsplash.com/photo-1571875257727-256c39da42af?auto=format&fit=crop&w=500&q=80',
-    alt: 'Sun care products arranged in a wreath of pink flowers',
+    alt: {
+      fa: 'محصولات ضدآفتاب در حلقه‌ای از گل‌های صورتی',
+      en: 'Sun care products arranged in a wreath of pink flowers',
+    },
   },
   {
-    name: 'Gift Sets',
-    href: '#best-sellers',
+    id: 'gifts',
+    key: 'cat.gifts',
+    href: '/shop',
     image:
       'https://images.unsplash.com/photo-1512909006721-3d6018887383?auto=format&fit=crop&w=500&q=80',
-    alt: 'Hand holding a brown-paper wrapped gift tied with twine',
+    alt: {
+      fa: 'دست در حال نگه‌داشتن جعبهٔ هدیهٔ بسته‌بندی‌شده',
+      en: 'Hand holding a brown-paper wrapped gift tied with twine',
+    },
   },
 ];

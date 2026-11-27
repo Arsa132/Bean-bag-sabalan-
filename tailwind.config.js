@@ -21,10 +21,12 @@ export default {
           light: '#FBF1F2',
           deep: '#EBD2D6',
         },
+        error: '#B4232A',
+        success: '#2F6B4F',
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'Cambria', 'serif'],
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['var(--font-body)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-display)', 'Georgia', 'Cambria', 'serif'],
       },
       maxWidth: {
         shell: '1320px',
@@ -48,11 +50,20 @@ export default {
           '60%': { transform: 'scale(1.25)' },
           '100%': { transform: 'scale(1)' },
         },
+        'slide-in-end': {
+          '0%': { opacity: '0', transform: 'translateX(var(--drawer-from, 100%))' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        'pop-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96) translateY(10px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both',
         'fade-in': 'fade-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both',
         'badge-pop': 'badge-pop 0.35s ease-out',
+        'pop-in': 'pop-in 0.25s ease-out both',
       },
     },
   },

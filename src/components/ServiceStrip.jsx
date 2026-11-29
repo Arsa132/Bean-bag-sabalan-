@@ -17,7 +17,11 @@ export default function ServiceStrip() {
   ];
 
   return (
-    <section aria-label={t('service.shipping.title')} className="border-y border-blush-deep/70 bg-white">
+    <section
+      data-reveal
+      aria-label={t('service.shipping.title')}
+      className="border-y border-blush-deep/70 bg-white"
+    >
       <ul className="mx-auto grid max-w-shell grid-cols-2 gap-x-5 gap-y-7 px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-4 lg:px-10">
         {services.map(({ key, Icon, copy }) => (
           <li key={key} className="flex items-center gap-3 sm:gap-4">

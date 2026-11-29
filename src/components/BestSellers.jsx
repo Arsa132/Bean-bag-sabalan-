@@ -14,6 +14,7 @@ export default function BestSellers() {
   return (
     <section
       id="best-sellers"
+      data-reveal
       aria-labelledby="best-sellers-heading"
       className="mx-auto max-w-shell scroll-mt-24 px-5 pb-16 sm:px-8 sm:pb-20 lg:px-10"
     >

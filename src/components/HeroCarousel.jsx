@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { slides } from '../data/slides';
 import { useLocale } from '../i18n/LocaleContext';
+import MeshBackdrop from './effects/MeshBackdrop';
+import { useMagnetic } from './effects/useMagnetic';
+
+const HeroScene = lazy(() => import('./three/HeroScene'));
 
 const AUTOPLAY_MS = 6000;
 
@@ -10,7 +14,33 @@ export default function HeroCarousel() {
   const { t, pick, num } = useLocale();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [mode, setMode] = useState('img');
+  const mediaRef = useRef(null);
+  const magnetic = useMagnetic(10);
   const slide = slides[index];
+
+  // Upgrade to the interactive 3D scene only on capable, motion-friendly devices.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cores = navigator.hardwareConcurrency || 8;
+    const memory = navigator.deviceMemory || 8;
+    if (!reduce && cores > 2 && memory > 2) setMode('3d');
+  }, []);
+
+  // The hero eases back a touch as the page scrolls for a parallax feel.
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const onScroll = () => {
+      if (!mediaRef.current) return;
+      const scale = Math.max(0.9, 1 - window.scrollY / 1600);
+      mediaRef.current.style.transform = `scale(${scale})`;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const go = useCallback((target) => {
     setIndex(((target % slides.length) + slides.length) % slides.length);
@@ -39,6 +69,18 @@ export default function HeroCarousel() {
     }
   };
 
+  const fallback = (
+    <img
+      src={slide.image}
+      alt={pick(slide.alt)}
+      width={1000}
+      height={1250}
+      loading={index === 0 ? 'eager' : 'lazy'}
+      decoding="async"
+      className="relative aspect-[4/5] w-full animate-fade-in rounded-t-[10rem] rounded-b-2xl object-cover shadow-lift ring-1 ring-white/60"
+    />
+  );
+
   return (
     <section
       id="home"
@@ -53,6 +95,7 @@ export default function HeroCarousel() {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-blush-light via-blush to-blush-deep/80" />
+        <MeshBackdrop />
         <div className="hero-beams absolute inset-0" />
         <div className="absolute -end-24 -top-32 h-96 w-96 rounded-full bg-white/60 blur-3xl" />
         <div className="absolute -bottom-28 start-1/4 h-72 w-72 rounded-full bg-brand/10 blur-3xl" />
@@ -85,8 +128,11 @@ export default function HeroCarousel() {
 
             <div className="mt-7 animate-fade-up" style={{ animationDelay: '200ms' }}>
               <Link
+                ref={magnetic.ref}
+                onPointerMove={magnetic.onPointerMove}
+                onPointerLeave={magnetic.onPointerLeave}
                 to="/shop"
-                className="group inline-flex items-center gap-2.5 rounded-lg bg-brand px-7 py-3.5 text-[12px] font-semibold text-white shadow-soft transition duration-200 hover:bg-brand-dark hover:shadow-lift active:scale-[0.99]"
+                className="group inline-flex items-center gap-2.5 rounded-lg bg-gradient-to-r from-brand-dark via-orchid-dark to-plum px-7 py-3.5 text-[12px] font-semibold text-white shadow-glow-brand transition duration-300 hover:shadow-[0_18px_44px_-14px_rgba(200,107,220,0.7)] active:scale-[0.97]"
               >
                 {t('hero.cta')}
                 <ArrowRight
@@ -97,20 +143,21 @@ export default function HeroCarousel() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[19rem] sm:max-w-[23rem] lg:max-w-none">
+          <div
+            ref={mediaRef}
+            className="relative mx-auto w-full max-w-[19rem] transition-transform duration-300 sm:max-w-[23rem] lg:max-w-none"
+          >
             <div
               aria-hidden="true"
               className="absolute -inset-5 rounded-t-[12rem] rounded-b-[2.5rem] bg-white/30 blur-2xl"
             />
-            <img
-              src={slide.image}
-              alt={pick(slide.alt)}
-              width={1000}
-              height={1250}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              className="relative aspect-[4/5] w-full animate-fade-in rounded-t-[10rem] rounded-b-2xl object-cover shadow-lift ring-1 ring-white/60"
-            />
+            {mode === '3d' ? (
+              <Suspense fallback={fallback}>
+                <HeroScene label={pick(slide.alt)} />
+              </Suspense>
+            ) : (
+              fallback
+            )}
           </div>
         </div>
 

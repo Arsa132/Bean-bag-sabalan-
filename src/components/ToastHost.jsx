@@ -16,10 +16,10 @@ export default function ToastHost() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-xl px-4 py-3 text-sm shadow-lift ring-1 ${
+          className={`animate-pop-in pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-xl px-4 py-3 text-sm shadow-lift ring-1 ${
             toast.tone === 'error'
               ? 'bg-white text-error ring-error/30'
-              : 'bg-plum text-white ring-white/15'
+              : 'bg-gradient-to-r from-plum via-plum to-orchid-dark text-white ring-white/15'
           }`}
         >
           <span

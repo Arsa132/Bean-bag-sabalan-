@@ -132,6 +132,7 @@ export function CartProvider({ children }) {
       const to = cartButtonRef.current.getBoundingClientRect();
       const flyer = {
         id: makeId('fly'),
+        image: product.image,
         from: { x: from.left + from.width / 2, y: from.top + from.height / 2 },
         to: { x: to.left + to.width / 2, y: to.top + to.height / 2 },
       };

@@ -152,7 +152,9 @@ export default function Header() {
             aria-label={t('header.cartCount', { count: num(count) })}
             className="relative grid h-10 w-10 place-items-center rounded-full text-plum transition duration-200 hover:bg-blush hover:text-brand"
           >
-            <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+            <span key={`icon-${count}`} className={count > 0 ? 'animate-cart-bump' : ''}>
+              <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+            </span>
             <span
               key={count}
               aria-hidden="true"

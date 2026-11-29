@@ -122,21 +122,23 @@ export default function CheckoutPage() {
       </div>
 
       <div className="mt-7">
-        {step === 1 ? (
-          <AddressStep
-            onNext={(chosen) => {
-              setAddress(chosen);
-              setStep(2);
-            }}
-          />
-        ) : (
-          <PaymentStep
-            address={address}
-            submitting={submitting}
-            onBack={() => setStep(1)}
-            onPlace={placeOrder}
-          />
-        )}
+        <div key={step} className="step-enter">
+          {step === 1 ? (
+            <AddressStep
+              onNext={(chosen) => {
+                setAddress(chosen);
+                setStep(2);
+              }}
+            />
+          ) : (
+            <PaymentStep
+              address={address}
+              submitting={submitting}
+              onBack={() => setStep(1)}
+              onPlace={placeOrder}
+            />
+          )}
+        </div>
       </div>
 
       <p className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-muted">

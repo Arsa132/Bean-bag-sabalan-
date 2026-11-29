@@ -9,6 +9,7 @@ import { useLocale } from '../i18n/LocaleContext';
 import { QuantityStepper, StarRating } from '../components/ui';
 import ReviewsList from '../components/ReviewsList';
 import ProductCard from '../components/ProductCard';
+import ProductViewer from '../components/three/ProductViewer';
 
 export default function ProductPage() {
   const { id } = useParams();
@@ -68,15 +69,7 @@ export default function ProductPage() {
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
-          <div className="overflow-hidden rounded-2xl bg-blush ring-1 ring-blush-deep/50">
-            <img
-              src={gallery[activeImage]}
-              alt={pick(product.alt)}
-              width={800}
-              height={1000}
-              className="aspect-[4/5] w-full object-cover"
-            />
-          </div>
+          <ProductViewer image={gallery[activeImage]} alt={pick(product.alt)} label={name} />
           {gallery.length > 1 ? (
             <ul className="mt-3 flex gap-2.5">
               {gallery.map((image, index) => (

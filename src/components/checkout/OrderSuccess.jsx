@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Copy, Mail, MessageSquare } from 'lucide-react';
 import { useLocale } from '../../i18n/LocaleContext';
 import { useToast } from '../../context/ToastContext';
-import Confetti from '../Confetti';
+import PetalBurst from '../effects/PetalBurst';
 
 export default function OrderSuccess({ order }) {
   const { t, money, pick, num, date, isFa } = useLocale();
@@ -73,7 +73,7 @@ export default function OrderSuccess({ order }) {
   return (
     <div className="mx-auto max-w-2xl px-5 pb-16 pt-8 sm:px-8">
       <div className="relative overflow-hidden rounded-2xl bg-white p-6 text-center shadow-soft ring-1 ring-blush-deep/60 sm:p-9">
-        <Confetti />
+        <PetalBurst />
 
         <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-success/10 text-success">
           <CheckCircle2 className="h-8 w-8" aria-hidden="true" />

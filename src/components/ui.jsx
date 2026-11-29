@@ -1,13 +1,9 @@
 import { Loader2, Minus, Plus, Star } from 'lucide-react';
 import { useLocale } from '../i18n/LocaleContext';
+import CountUp from './effects/CountUp';
 
 export function Skeleton({ className = '' }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`block animate-pulse rounded-md bg-blush-deep/70 ${className}`}
-    />
-  );
+  return <span aria-hidden="true" className={`skeleton block rounded-md ${className}`} />;
 }
 
 export function Spinner({ className = 'h-4 w-4' }) {
@@ -39,7 +35,11 @@ export function StarRating({ rating, count, size = 'h-3 w-3', className = '' }) 
           />
         ))}
       </span>
-      {count != null ? <span className="text-[11px] text-muted">({num(count)})</span> : null}
+      {count != null ? (
+        <span className="text-[11px] text-muted">
+          (<CountUp value={count} />)
+        </span>
+      ) : null}
       <span className="sr-only">
         {t('product.ratingLabel', { rating: num(rating), count: num(count ?? 0) })}
       </span>
@@ -67,8 +67,10 @@ export function QuantityStepper({ value, onChange, max = 99, label, className = 
       >
         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-      <span className="min-w-[2rem] text-center text-sm font-semibold tabular-nums text-ink">
-        {num(value)}
+      <span className="grid min-w-[2rem] place-items-center overflow-hidden text-sm font-semibold tabular-nums text-ink">
+        <span key={value} className="animate-roll">
+          {num(value)}
+        </span>
       </span>
       <button
         type="button"

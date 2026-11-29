@@ -22,7 +22,7 @@ export default function SectionHeading({
         ) : null}
         <h2
           id={id}
-          className="mt-2 font-serif text-2xl uppercase leading-tight tracking-[0.12em] text-plum sm:text-3xl lg:text-[2rem]"
+          className="gradient-text mt-2 font-serif text-2xl uppercase leading-tight tracking-[0.12em] sm:text-3xl lg:text-[2rem]"
         >
           {title}
         </h2>

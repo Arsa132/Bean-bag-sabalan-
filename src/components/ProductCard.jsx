@@ -5,7 +5,11 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocale } from '../i18n/LocaleContext';
+import { accentFor } from '../lib/accents';
+import { useTilt } from './effects/useTilt';
 import { StarRating } from './ui';
+
+const BURST_DOTS = [0, 1, 2, 3, 4, 5];
 
 export default function ProductCard({ product }) {
   const { t, money, pick, num } = useLocale();
@@ -13,7 +17,10 @@ export default function ProductCard({ product }) {
   const { toast } = useToast();
   const { has, toggle } = useWishlist();
   const [added, setAdded] = useState(false);
+  const [burst, setBurst] = useState(0);
   const timer = useRef(null);
+  const tilt = useTilt(10);
+  const accent = accentFor(product.catKey);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -31,9 +38,25 @@ export default function ProductCard({ product }) {
     timer.current = window.setTimeout(() => setAdded(false), 1400);
   };
 
+  const handleWish = () => {
+    const next = !wished;
+    toggle(product.id);
+    if (next) setBurst((value) => value + 1);
+    toast(
+      t(next ? 'toast.wishlistAdded' : 'toast.wishlistRemoved', { name }),
+      next ? 'success' : 'default',
+    );
+  };
+
   return (
     <article className="group flex h-full flex-col">
-      <div className="relative overflow-hidden rounded-xl bg-blush ring-1 ring-blush-deep/50">
+      <div
+        ref={tilt.ref}
+        onPointerMove={tilt.onPointerMove}
+        onPointerLeave={tilt.onPointerLeave}
+        className="gradient-border relative overflow-hidden rounded-xl bg-blush ring-1 ring-blush-deep/50 transition-[box-shadow,transform] duration-300 hover:shadow-[0_24px_46px_-20px_var(--accent)]"
+        style={{ '--accent': accent.hex }}
+      >
         <Link to={`/product/${product.id}`} className="block" tabIndex={-1} aria-hidden="true">
           <img
             src={product.image}
@@ -42,33 +65,39 @@ export default function ProductCard({ product }) {
             height={750}
             loading="lazy"
             decoding="async"
-            className="aspect-[4/5] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.06]"
+            className="aspect-[4/5] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.08]"
           />
         </Link>
 
+        <span aria-hidden="true" className="tilt-gloss" />
+
         {product.badge ? (
-          <span className="absolute start-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-semibold text-brand sm:start-3 sm:top-3">
+          <span
+            className="absolute start-2.5 top-2.5 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-semibold sm:start-3 sm:top-3"
+            style={{ color: accent.hex }}
+          >
             {pick(product.badge)}
           </span>
         ) : null}
 
         <button
           type="button"
-          onClick={() => {
-            toggle(product.id);
-            toast(
-              t(wished ? 'toast.wishlistRemoved' : 'toast.wishlistAdded', { name }),
-              wished ? 'default' : 'success',
-            );
-          }}
+          onClick={handleWish}
           aria-pressed={wished}
           aria-label={t(wished ? 'product.wishlistRemove' : 'product.wishlistAdd', { name })}
-          className="absolute end-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-white/85 text-plum shadow-card backdrop-blur transition duration-200 hover:bg-white hover:text-brand sm:end-3 sm:top-3"
+          className="absolute end-2.5 top-2.5 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/85 text-plum shadow-card backdrop-blur transition duration-200 hover:bg-white hover:text-brand sm:end-3 sm:top-3"
         >
           <Heart
             className={`h-4 w-4 transition duration-200 ${wished ? 'fill-brand text-brand' : ''}`}
             aria-hidden="true"
           />
+          {burst ? (
+            <span key={burst} aria-hidden="true" className="heart-burst">
+              {BURST_DOTS.map((dot) => (
+                <i key={dot} style={{ '--a': `${dot * 60}deg` }} />
+              ))}
+            </span>
+          ) : null}
         </button>
       </div>
 
@@ -100,7 +129,7 @@ export default function ProductCard({ product }) {
             type="button"
             onClick={handleAdd}
             disabled={soldOut}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2.5 text-[11px] font-semibold text-white transition duration-200 hover:bg-brand-dark active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-muted/40 sm:py-3 sm:text-[12px]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2.5 text-[11px] font-semibold text-white transition duration-200 hover:bg-brand-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-muted/40 sm:py-3 sm:text-[12px]"
           >
             {soldOut ? (
               t('product.outOfStock')

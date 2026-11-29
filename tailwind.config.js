@@ -21,6 +21,16 @@ export default {
           light: '#FBF1F2',
           deep: '#EBD2D6',
         },
+        // Lively accents that extend (never replace) the mauve/plum/blush core.
+        coral: '#FF6B8B',
+        peach: '#FFB48A',
+        orchid: {
+          DEFAULT: '#C86BDC',
+          dark: '#8A4BA0',
+        },
+        lilac: '#B79CFF',
+        gold: '#F5C26B',
+        mint: '#7FE0C3',
         error: '#B4232A',
         success: '#2F6B4F',
       },
@@ -35,6 +45,10 @@ export default {
         soft: '0 18px 50px -22px rgba(94, 42, 74, 0.28)',
         card: '0 2px 18px -8px rgba(94, 42, 74, 0.18)',
         lift: '0 28px 60px -28px rgba(94, 42, 74, 0.38)',
+        'glow-brand':
+          '0 12px 30px -12px rgba(200, 107, 220, 0.55), 0 8px 20px -12px rgba(255, 107, 139, 0.5)',
+        'glow-coral': '0 14px 34px -12px rgba(255, 107, 139, 0.55)',
+        'glow-mint': '0 14px 34px -12px rgba(127, 224, 195, 0.55)',
       },
       keyframes: {
         'fade-up': {

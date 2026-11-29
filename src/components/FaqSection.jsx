@@ -10,6 +10,7 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
+      data-reveal
       aria-labelledby="faq-heading"
       className="mx-auto max-w-3xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20 lg:px-10"
     >

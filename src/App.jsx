@@ -14,6 +14,9 @@ import LoginModal from './components/LoginModal';
 import SupportButton from './components/SupportButton';
 import ToastHost from './components/ToastHost';
 import FlyToCart from './components/FlyToCart';
+import LoadingScreen from './components/effects/LoadingScreen';
+import CursorGlow from './components/effects/CursorGlow';
+import ScrollReveal from './components/effects/ScrollReveal';
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
 import ProductPage from './pages/ProductPage';
@@ -57,6 +60,8 @@ function Shell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-cream">
+      <LoadingScreen />
+      <CursorGlow />
       <a
         href="#main"
         className="sr-only rounded-lg bg-plum px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[90]"
@@ -90,6 +95,7 @@ function Shell() {
       <SupportButton />
       <ToastHost />
       <FlyToCart />
+      <ScrollReveal />
       <ScrollManager />
     </div>
   );

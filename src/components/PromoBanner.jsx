@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLocale } from '../i18n/LocaleContext';
+import MeshBackdrop from './effects/MeshBackdrop';
+import { useMagnetic } from './effects/useMagnetic';
 
 export default function PromoBanner() {
   const { t, pick } = useLocale();
+  const magnetic = useMagnetic(10);
 
   return (
     <section
@@ -11,14 +14,18 @@ export default function PromoBanner() {
       aria-labelledby="promo-heading"
       className="mx-auto max-w-shell scroll-mt-24 px-5 py-12 sm:px-8 sm:py-16 lg:px-10"
     >
-      <div className="grid overflow-hidden rounded-2xl bg-brand-dark shadow-soft lg:grid-cols-2">
+      <div
+        data-reveal
+        className="grid overflow-hidden rounded-2xl bg-brand-dark shadow-soft lg:grid-cols-2"
+      >
         <div className="relative flex flex-col justify-center px-7 py-12 sm:px-12 sm:py-16 lg:px-14 lg:py-20">
+          <MeshBackdrop variant="promo" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(255,255,255,0.22),transparent_60%)]"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-plum/70 via-brand-dark/55 to-brand-dark/20"
           />
           <div className="relative text-start">
-            <p className="text-[10px] font-semibold text-white/80 sm:text-[11px]">
+            <p className="text-[10px] font-semibold text-white/85 sm:text-[11px]">
               {t('promo.eyebrow')}
             </p>
             <h2
@@ -27,12 +34,15 @@ export default function PromoBanner() {
             >
               {t('promo.title')}
             </h2>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80 sm:text-base">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/85 sm:text-base">
               {t('promo.copy1')}
               <br />
               {t('promo.copy2')}
             </p>
             <Link
+              ref={magnetic.ref}
+              onPointerMove={magnetic.onPointerMove}
+              onPointerLeave={magnetic.onPointerLeave}
               to="/shop?collection=bestsellers"
               className="group mt-8 inline-flex items-center gap-2.5 rounded-lg bg-white px-7 py-3.5 text-[12px] font-semibold text-plum shadow-card transition duration-200 hover:bg-blush focus-visible:ring-offset-brand-dark"
             >

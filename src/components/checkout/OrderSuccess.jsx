@@ -118,6 +118,9 @@ export default function OrderSuccess({ order }) {
           <Link to={`/order/${order.code}`} className="btn-primary">
             {t('success.track')}
           </Link>
+          <Link to={`/invoice/${order.code}`} className="btn-ghost">
+            {t('track.invoice')}
+          </Link>
           <Link to="/shop" className="btn-ghost">
             {t('success.continue')}
           </Link>
@@ -150,6 +153,7 @@ export default function OrderSuccess({ order }) {
           </span>
           <span className="font-serif text-lg font-bold text-ink">{money(order.totals.total)}</span>
         </div>
+        <p className="mt-1 text-[10px] text-muted">{t('track.taxNote')}</p>
       </div>
 
       <details className="mt-5 rounded-2xl bg-white p-5 ring-1 ring-blush-deep/60">

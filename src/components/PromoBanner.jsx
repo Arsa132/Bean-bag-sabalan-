@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLocale } from '../i18n/LocaleContext';
+import { useCompliance } from '../context/ComplianceContext';
 import MeshBackdrop from './effects/MeshBackdrop';
+import SaleCountdown from './SaleCountdown';
 import { useMagnetic } from './effects/useMagnetic';
 
 export default function PromoBanner() {
   const { t, pick } = useLocale();
+  const { settings } = useCompliance();
   const magnetic = useMagnetic(10);
 
   return (
@@ -39,6 +42,7 @@ export default function PromoBanner() {
               <br />
               {t('promo.copy2')}
             </p>
+            <SaleCountdown endsAt={settings.commerce.saleEndsAt} className="mt-6" />
             <Link
               ref={magnetic.ref}
               onPointerMove={magnetic.onPointerMove}

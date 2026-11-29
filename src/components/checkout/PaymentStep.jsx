@@ -1,17 +1,41 @@
-import { useState } from 'react';
-import { Banknote, CreditCard, Lock, RotateCcw, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Banknote, CreditCard, Lock, RotateCcw, ShieldCheck, Timer } from 'lucide-react';
 import { DELIVERY_METHODS, useCart } from '../../context/CartContext';
+import { useCompliance } from '../../context/ComplianceContext';
 import { useLocale } from '../../i18n/LocaleContext';
 import { findCity, findProvince } from '../../data/provinces';
 import { formatDateAfter } from '../../i18n/format';
+import { vatBreakdown } from '../../lib/compliance';
+import { readReservation } from '../../lib/inventory';
 import { Spinner } from '../ui';
 
 export default function PaymentStep({ address, onBack, onPlace, submitting }) {
   const { items, subtotal, discount, shipping, total, coupon, deliveryMethod } = useCart();
+  const { settings } = useCompliance();
   const { t, pick, money, num, lang } = useLocale();
   const [method, setMethod] = useState('online');
   const [terms, setTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const [reservation, setReservation] = useState(() => readReservation());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+      setReservation(readReservation());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const vat = vatBreakdown(total, settings);
+  const reserveLeft =
+    reservation && !reservation.expired
+      ? Math.max(0, new Date(reservation.expiresAt).getTime() - now)
+      : 0;
+  const reserveLabel = `${String(Math.floor(reserveLeft / 60000)).padStart(2, '0')}:${String(
+    Math.floor((reserveLeft % 60000) / 1000),
+  ).padStart(2, '0')}`;
 
   const delivery = DELIVERY_METHODS[deliveryMethod];
   const province = findProvince(address?.provinceId);
@@ -25,7 +49,7 @@ export default function PaymentStep({ address, onBack, onPlace, submitting }) {
       return;
     }
     setTermsError(false);
-    onPlace({ method });
+    onPlace({ method, termsAccepted: true });
   };
 
   const methods = [
@@ -154,15 +178,41 @@ export default function PaymentStep({ address, onBack, onPlace, submitting }) {
               {shipping === 0 ? t('cart.shippingFree') : money(shipping)}
             </dd>
           </div>
+          <div className="flex justify-between">
+            <dt className="text-muted">{t('vat.line', { rate: num(vat.rate) })}</dt>
+            <dd className="font-medium text-ink">{money(vat.vat)}</dd>
+          </div>
           <div className="flex items-baseline justify-between border-t border-blush-deep/70 pt-2">
             <dt className="text-sm text-plum">{t('cart.total')}</dt>
             <dd className="font-serif text-lg font-bold text-ink">{money(total)}</dd>
           </div>
+          <p className="pt-1 text-[10px] text-muted">
+            {t('vat.included', { rate: num(vat.rate) })}
+          </p>
         </dl>
+
+        {reserveLeft > 0 ? (
+          <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-success/10 px-3 py-2 text-[11px] text-success">
+            <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('checkout.reserved', { time: reserveLabel })}
+          </p>
+        ) : reservation ? (
+          <p className="mt-3 rounded-lg bg-error/10 px-3 py-2 text-[11px] text-error">
+            {t('checkout.reservationExpired')}
+          </p>
+        ) : null}
+
+        <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-muted">
+          <Lock className="mt-0.5 h-3 w-3 shrink-0 text-brand" aria-hidden="true" />
+          <span>
+            {t('checkout.securePayment')} {t('checkout.doubleCharge')}
+          </span>
+        </p>
       </section>
 
       <label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-white p-4 text-[12px] leading-relaxed text-plum ring-1 ring-blush-deep/60">
         <input
+          id="checkout-consent"
           type="checkbox"
           checked={terms}
           onChange={(event) => {
@@ -174,12 +224,41 @@ export default function PaymentStep({ address, onBack, onPlace, submitting }) {
           className="mt-0.5 h-4 w-4 shrink-0 rounded border-blush-deep text-brand focus:ring-brand/30"
         />
         <span>
-          {t('payment.terms')}
+          {t('consent.acceptPrefix')}{' '}
+          <Link
+            to="/legal/terms"
+            target="_blank"
+            onClick={(event) => event.stopPropagation()}
+            className="text-brand underline underline-offset-2"
+          >
+            {t('consent.terms')}
+          </Link>{' '}
+          {t('consent.and')}{' '}
+          <Link
+            to="/legal/privacy"
+            target="_blank"
+            onClick={(event) => event.stopPropagation()}
+            className="text-brand underline underline-offset-2"
+          >
+            {t('consent.privacy')}
+          </Link>{' '}
+          {t('consent.acceptSuffix')}
           {termsError ? (
             <span id="terms-error" role="alert" className="mt-1 block text-[11px] text-error">
-              {t('payment.err.terms')}
+              {t('consent.required')}
             </span>
           ) : null}
+          <span className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10px]">
+            <Link to="/legal/returns" target="_blank" className="text-brand hover:underline">
+              {t('footer.returns')}
+            </Link>
+            <Link to="/legal/shipping" target="_blank" className="text-brand hover:underline">
+              {t('footer.shippingPolicy')}
+            </Link>
+            <Link to="/legal/cookies" target="_blank" className="text-brand hover:underline">
+              {t('footer.cookies')}
+            </Link>
+          </span>
         </span>
       </label>
 

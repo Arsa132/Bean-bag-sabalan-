@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Eye, EyeOff, Leaf, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n/LocaleContext';
+import ConsentCheckbox from './ConsentCheckbox';
 import { FieldError, Spinner } from './ui';
 
 const emptyForm = { name: '', mobile: '', email: '', password: '', identifier: '' };
@@ -17,6 +19,8 @@ export default function LoginModal() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [lockMinutes, setLockMinutes] = useState(0);
   const firstField = useRef(null);
 
   useEffect(() => {
@@ -24,6 +28,8 @@ export default function LoginModal() {
     setErrors({});
     setLoading(false);
     setShowPassword(false);
+    setAccepted(false);
+    setLockMinutes(0);
     const timer = window.setTimeout(() => firstField.current?.focus(), 80);
     return () => window.clearTimeout(timer);
   }, [loginOpen, loginTab]);
@@ -53,6 +59,7 @@ export default function LoginModal() {
   const finish = (result) => {
     if (!result.ok) {
       setErrors(result.errors ?? { form: 'auth.err.credentials' });
+      setLockMinutes(result.retryMs ? Math.ceil(result.retryMs / 60000) : 0);
       return;
     }
     toast(t('toast.loggedIn', { name: result.user.name }));
@@ -79,6 +86,7 @@ export default function LoginModal() {
           mobile: form.mobile,
           email: form.email,
           password: form.password,
+          acceptedTerms: accepted,
         }),
       );
     }
@@ -159,6 +167,7 @@ export default function LoginModal() {
           {errors.form ? (
             <p role="alert" className="rounded-lg bg-error/10 px-3 py-2 text-xs text-error">
               {t(errors.form)}
+              {lockMinutes ? ` ${t('security.lockedFor', { minutes: lockMinutes })}` : ''}
             </p>
           ) : null}
 
@@ -294,7 +303,44 @@ export default function LoginModal() {
               </button>
             </div>
             <FieldError id="auth-password-error" message={errorFor('password')} />
+            {loginTab === 'signup' ? (
+              <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
+                {t('security.passwordRules')}
+              </p>
+            ) : null}
           </div>
+
+          {loginTab === 'signup' ? (
+            <ConsentCheckbox
+              id="auth-consent"
+              checked={accepted}
+              onChange={(value) => {
+                setAccepted(value);
+                if (value) setErrors((current) => ({ ...current, consent: undefined }));
+              }}
+              error={errors.consent ? t(errors.consent) : ''}
+            >
+              {t('consent.acceptPrefix')}{' '}
+              <Link
+                to="/legal/terms"
+                target="_blank"
+                onClick={(event) => event.stopPropagation()}
+                className="text-brand underline underline-offset-2"
+              >
+                {t('consent.terms')}
+              </Link>{' '}
+              {t('consent.and')}{' '}
+              <Link
+                to="/legal/privacy"
+                target="_blank"
+                onClick={(event) => event.stopPropagation()}
+                className="text-brand underline underline-offset-2"
+              >
+                {t('consent.privacy')}
+              </Link>{' '}
+              {t('consent.acceptSuffix')}
+            </ConsentCheckbox>
+          ) : null}
 
           <button type="submit" disabled={loading} className="btn-primary w-full">
             {loading ? (

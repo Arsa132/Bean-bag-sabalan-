@@ -3,18 +3,23 @@ import { Link, useParams } from 'react-router-dom';
 import { Check, ChevronLeft, Heart, RotateCcw, ShieldCheck, Truck } from 'lucide-react';
 import { getProduct, getSimilar } from '../data/products';
 import { useCart } from '../context/CartContext';
+import { useCompliance } from '../context/ComplianceContext';
 import { useToast } from '../context/ToastContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocale } from '../i18n/LocaleContext';
 import { QuantityStepper, StarRating } from '../components/ui';
 import ReviewsList from '../components/ReviewsList';
+import ReviewForm from '../components/ReviewForm';
+import ProductCompliance from '../components/ProductCompliance';
 import ProductCard from '../components/ProductCard';
 import ProductViewer from '../components/three/ProductViewer';
+import { honestCompareAt } from '../data/priceHistory';
 
 export default function ProductPage() {
   const { id } = useParams();
   const { t, money, pick, num } = useLocale();
   const { add } = useCart();
+  const { settings } = useCompliance();
   const { toast } = useToast();
   const { has, toggle } = useWishlist();
 
@@ -39,6 +44,7 @@ export default function ProductPage() {
   const soldOut = product.stock <= 0;
   const lowStock = product.stock > 0 && product.stock <= 5;
   const gallery = product.gallery?.length ? product.gallery : [product.image];
+  const compareAt = honestCompareAt(product);
 
   const handleAdd = (event) => {
     add(product, qty, event.currentTarget);
@@ -94,6 +100,7 @@ export default function ProductPage() {
               ))}
             </ul>
           ) : null}
+          <p className="mt-2 text-[10px] text-muted">{t('product.imagesNote')}</p>
         </div>
 
         <div>
@@ -113,11 +120,16 @@ export default function ProductPage() {
             )}
           </div>
 
-          <div className="mt-4 flex items-baseline gap-3">
+          <div className="mt-4 flex flex-wrap items-baseline gap-3">
             <p className="text-xl font-bold text-ink">{money(product.price)}</p>
-            {product.compareAt ? (
-              <p className="text-sm text-muted line-through">{money(product.compareAt)}</p>
+            {compareAt ? (
+              <p className="text-sm text-muted line-through" title={t('product.compareAtNote')}>
+                {money(compareAt)}
+              </p>
             ) : null}
+            <p className="w-full text-[10px] text-muted">
+              {t('vat.included', { rate: num(settings.commerce.vatRate) })}
+            </p>
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-ink/75">{pick(product.desc)}</p>
@@ -165,7 +177,10 @@ export default function ProductPage() {
         </div>
       </div>
 
+      <ProductCompliance product={product} />
+
       <div className="mt-12 border-t border-blush-deep/70 pt-10">
+        <ReviewForm productId={product.id} />
         <ReviewsList productId={product.id} />
       </div>
 

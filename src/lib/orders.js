@@ -12,6 +12,14 @@ export function saveOrder(order) {
   return order;
 }
 
+export function updateOrder(code, patch) {
+  const next = readOrders().map((order) =>
+    order.code === code || order.number === code ? { ...order, ...patch } : order,
+  );
+  writeStore(KEY, next);
+  return next;
+}
+
 export function findOrder(code) {
   const needle = String(code || '').trim().toLowerCase();
   if (!needle) return null;

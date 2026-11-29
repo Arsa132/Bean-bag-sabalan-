@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Headset, Send, X } from 'lucide-react';
 import { useLocale } from '../i18n/LocaleContext';
 
@@ -38,6 +38,14 @@ export default function SupportButton() {
           </div>
 
           <div className="mt-3 grid gap-2">
+            <Link
+              to="/support"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-lg bg-plum px-3 py-2.5 text-[12px] font-medium text-white transition hover:bg-plum-dark"
+            >
+              <Headset className="h-4 w-4" aria-hidden="true" />
+              {t('supportPage.title')}
+            </Link>
             <a
               href="https://wa.me/989120000000"
               target="_blank"

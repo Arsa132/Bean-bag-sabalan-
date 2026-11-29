@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocale } from '../i18n/LocaleContext';
 import { accentFor } from '../lib/accents';
+import { honestCompareAt } from '../data/priceHistory';
 import { useTilt } from './effects/useTilt';
 import { StarRating } from './ui';
 
@@ -113,8 +114,10 @@ export default function ProductCard({ product }) {
 
         <div className="mt-2 flex items-baseline gap-2">
           <p className="text-sm font-semibold text-ink sm:text-base">{money(product.price)}</p>
-          {product.compareAt ? (
-            <p className="text-[11px] text-muted line-through">{money(product.compareAt)}</p>
+          {honestCompareAt(product) ? (
+            <p className="text-[11px] text-muted line-through" title={t('product.compareAtNote')}>
+              {money(honestCompareAt(product))}
+            </p>
           ) : null}
         </div>
 

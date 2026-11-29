@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gift, Heart, ShieldCheck, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useCompliance } from '../context/ComplianceContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n/LocaleContext';
+import { vatBreakdown } from '../lib/compliance';
 import { QuantityStepper } from '../components/ui';
 import { products } from '../data/products';
 import ProductCard from '../components/ProductCard';
@@ -53,7 +55,9 @@ export default function CartPage() {
     freeGiftRemaining,
   } = useCart();
   const { t, money, pick, num } = useLocale();
+  const { settings } = useCompliance();
   const { toast } = useToast();
+  const vat = vatBreakdown(total, settings);
 
   const [code, setCode] = useState('');
   const [couponError, setCouponError] = useState(false);
@@ -270,6 +274,10 @@ export default function CartPage() {
                   {shipping === 0 ? t('cart.shippingFree') : money(shipping)}
                 </dd>
               </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-muted">{t('vat.line', { rate: num(vat.rate) })}</dt>
+                <dd className="font-medium text-ink">{money(vat.vat)}</dd>
+              </div>
             </dl>
 
             <div className="mt-4 border-t border-blush-deep/70 pt-4">
@@ -320,6 +328,9 @@ export default function CartPage() {
               <span className="text-sm text-plum">{t('cart.total')}</span>
               <span className="font-serif text-lg font-bold text-ink">{money(total)}</span>
             </div>
+            <p className="mt-1 text-[10px] text-muted">
+              {t('vat.included', { rate: num(vat.rate) })}
+            </p>
 
             <Link to="/checkout" className="btn-primary mt-4 w-full">
               {t('cart.checkout')}

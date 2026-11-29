@@ -6,8 +6,15 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { makeId, readStore, writeStore } from '../lib/storage';
+import { makeId, readStore, removeStore, writeStore } from '../lib/storage';
 import { toEnDigits } from '../i18n/format';
+import { clearFailures, passwordIssues, recordFailure, throttleStatus } from '../lib/security';
+import {
+  PRIVACY_VERSION,
+  TERMS_VERSION,
+  logAudit,
+  recordConsent,
+} from '../lib/compliance';
 
 const AuthContext = createContext(null);
 
@@ -61,6 +68,7 @@ export function AuthProvider({ children }) {
       name: nextUser.name,
       mobile: nextUser.mobile,
       email: nextUser.email,
+      role: nextUser.role ?? 'customer',
     };
     setUser(session);
     writeStore('session', session);
@@ -68,12 +76,13 @@ export function AuthProvider({ children }) {
     return session;
   }, []);
 
-  const signUp = useCallback(({ name, mobile, email, password }) => {
+  const signUp = useCallback(({ name, mobile, email, password, acceptedTerms }) => {
     const errors = {};
     if (!name || name.trim().length < 3) errors.name = 'auth.err.name';
     if (!isValidMobile(mobile)) errors.mobile = 'auth.err.mobile';
     if (!isValidEmail(email)) errors.email = 'auth.err.email';
-    if (!password || password.length < 6) errors.password = 'auth.err.password';
+    if (passwordIssues(password).length) errors.password = 'security.passwordRules';
+    if (!acceptedTerms) errors.consent = 'consent.required';
     if (Object.keys(errors).length) return { ok: false, errors };
 
     const users = readUsers();
@@ -90,8 +99,11 @@ export function AuthProvider({ children }) {
       mobile: cleanMobile,
       email: cleanEmail,
       password,
+      role: 'customer',
     };
     writeStore('users', [...users, created]);
+    recordConsent(created.id, { type: 'terms', version: TERMS_VERSION, source: 'signup' });
+    recordConsent(created.id, { type: 'privacy', version: PRIVACY_VERSION, source: 'signup' });
     return { ok: true, user: startSession(created) };
   }, [startSession]);
 
@@ -105,8 +117,20 @@ export function AuthProvider({ children }) {
       if (isEmail && !isValidEmail(raw)) {
         return { ok: false, errors: { identifier: 'auth.err.identifier' } };
       }
-      if (!password || password.length < 6) {
+      if (!password) {
         return { ok: false, errors: { password: 'auth.err.password' } };
+      }
+
+      // Rate limiting + account lockout after repeated failures.
+      const throttleKey = `login:${raw}`;
+      const status = throttleStatus(throttleKey);
+      if (status.blocked) {
+        return {
+          ok: false,
+          locked: true,
+          retryMs: status.retryMs,
+          errors: { form: 'security.locked' },
+        };
       }
 
       const users = readUsers();
@@ -114,7 +138,24 @@ export function AuthProvider({ children }) {
         (item) =>
           (item.mobile === raw || item.email === raw.toLowerCase()) && item.password === password,
       );
-      if (!found) return { ok: false, errors: { form: 'auth.err.credentials' } };
+      if (!found) {
+        const next = recordFailure(throttleKey);
+        if (next.blocked) {
+          logAudit({ action: 'auth.locked', detail: throttleKey.replace(/^login:/, '') });
+          return {
+            ok: false,
+            locked: true,
+            retryMs: next.retryMs,
+            errors: { form: 'security.locked' },
+          };
+        }
+        return {
+          ok: false,
+          errors: { form: 'auth.err.credentials' },
+          remaining: next.remaining,
+        };
+      }
+      clearFailures(throttleKey);
       return { ok: true, user: startSession(found) };
     },
     [startSession],
@@ -125,16 +166,25 @@ export function AuthProvider({ children }) {
       new Promise((resolve) => {
         window.setTimeout(() => {
           const users = readUsers();
-          const googleUser =
-            users.find((item) => item.email === 'negar@velvetique.demo') ?? {
-              id: makeId('user'),
-              name: 'نگار احمدی',
-              mobile: '09120000000',
-              email: 'negar@velvetique.demo',
-              password: null,
-              provider: 'google',
-            };
-          if (!users.some((item) => item.id === googleUser.id)) {
+          const existing = users.find((item) => item.email === 'negar@velvetique.demo');
+          const googleUser = existing ?? {
+            id: makeId('user'),
+            name: 'نگار احمدی',
+            mobile: '09120000000',
+            email: 'negar@velvetique.demo',
+            password: null,
+            provider: 'google',
+            // Demo administrator so the compliance panel can be reviewed.
+            role: 'admin',
+          };
+          if (existing && existing.role !== 'admin') {
+            googleUser.role = 'admin';
+            writeStore(
+              'users',
+              users.map((item) => (item.id === googleUser.id ? googleUser : item)),
+            );
+          }
+          if (!existing) {
             writeStore('users', [...users, googleUser]);
           }
           resolve({ ok: true, user: startSession(googleUser) });
@@ -147,6 +197,25 @@ export function AuthProvider({ children }) {
     setUser(null);
     writeStore('session', null);
   }, []);
+
+  /** Removes the account and its identity data. Order records are retained for
+   *  tax/accounting purposes, as explained in the privacy policy. */
+  const deleteAccount = useCallback(() => {
+    if (!user) return false;
+    writeStore(
+      'users',
+      readUsers().filter((item) => item.id !== user.id),
+    );
+    removeStore(`addresses:${user.id}`);
+    removeStore(`cart:${user.id}`);
+    removeStore(`saved:${user.id}`);
+    removeStore(`coupon:${user.id}`);
+    setAddresses([]);
+    setUser(null);
+    writeStore('session', null);
+    logAudit({ actor: user, action: 'account.deleted', detail: user.email });
+    return true;
+  }, [user]);
 
   const saveAddress = useCallback(
     (address) => {
@@ -198,6 +267,8 @@ export function AuthProvider({ children }) {
       signIn,
       signInWithGoogle,
       signOut,
+      deleteAccount,
+      isAdmin: user?.role === 'admin',
       addresses,
       defaultAddress,
       saveAddress,
@@ -214,6 +285,7 @@ export function AuthProvider({ children }) {
       signIn,
       signInWithGoogle,
       signOut,
+      deleteAccount,
       addresses,
       defaultAddress,
       saveAddress,

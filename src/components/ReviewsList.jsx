@@ -1,12 +1,73 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Flag, ShieldCheck } from 'lucide-react';
 import { reviewsFor } from '../data/reviews';
+import { reportReview, visibleUserReviews } from '../lib/compliance';
+import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n/LocaleContext';
 import { Skeleton, StarRating } from './ui';
+
+const REASONS = [
+  { id: 'fake', key: 'product.reviewReasonFake' },
+  { id: 'abuse', key: 'product.reviewReasonAbuse' },
+  { id: 'privacy', key: 'product.reviewReasonPrivacy' },
+  { id: 'claim', key: 'product.reviewReasonClaim' },
+];
+
+function ReportBox({ review, productId, onDone }) {
+  const { t } = useLocale();
+  const { toast } = useToast();
+  const [reason, setReason] = useState('fake');
+
+  return (
+    <div className="mt-2 rounded-lg bg-blush/50 p-2.5">
+      <label htmlFor={`report-${review.id}`} className="block text-[10px] text-muted">
+        {t('product.reviewReportReason')}
+      </label>
+      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+        <select
+          id={`report-${review.id}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          className="rounded-md border border-blush-deep bg-white px-2 py-1 text-[10px] text-plum"
+        >
+          {REASONS.map((item) => (
+            <option key={item.id} value={item.id}>
+              {t(item.key)}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => {
+            reportReview({ reviewId: review.id, productId, reason: t(REASONS.find((item) => item.id === reason).key) });
+            toast(t('product.reviewReportSent'));
+            onDone();
+          }}
+          className="rounded-md bg-brand px-2.5 py-1 text-[10px] font-medium text-white transition hover:bg-brand-dark"
+        >
+          {t('product.reviewReportSend')}
+        </button>
+        <button
+          type="button"
+          onClick={onDone}
+          className="rounded-md px-2 py-1 text-[10px] text-muted transition hover:text-plum"
+        >
+          {t('product.reviewCancel')}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function ReviewsList({ productId }) {
   const { t, pick, num, date } = useLocale();
   const [loading, setLoading] = useState(true);
-  const list = reviewsFor(productId);
+  const [reporting, setReporting] = useState(null);
+
+  const list = useMemo(
+    () => [...visibleUserReviews(productId), ...reviewsFor(productId)],
+    [productId],
+  );
 
   useEffect(() => {
     setLoading(true);
@@ -72,9 +133,15 @@ export default function ReviewsList({ productId }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[13px] font-semibold text-plum">{pick(review.author)}</p>
-                    <time className="text-[11px] text-muted" dateTime={review.date}>
-                      {date(review.date)}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[13px] font-semibold text-plum">{pick(review.author)}</p>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[9px] font-medium text-success">
+                        <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
+                        {t('product.reviewVerified')}
+                      </span>
+                    </div>
+                    <time className="text-[11px] text-muted" dateTime={review.date ?? review.createdAt}>
+                      {date(review.date ?? review.createdAt)}
                     </time>
                   </div>
                   <StarRating rating={review.rating} size="h-3 w-3" className="mt-1" />
@@ -82,10 +149,10 @@ export default function ReviewsList({ productId }) {
                     {pick(review.text)}
                   </p>
 
-                  {review.photos.length ? (
+                  {review.photos?.length ? (
                     <ul className="mt-3 flex gap-2">
-                      {review.photos.map((photo) => (
-                        <li key={photo}>
+                      {review.photos.map((photo, index) => (
+                        <li key={`${review.id}-${index}`}>
                           <img
                             src={photo}
                             alt={pick({
@@ -100,6 +167,23 @@ export default function ReviewsList({ productId }) {
                       ))}
                     </ul>
                   ) : null}
+
+                  {reporting === review.id ? (
+                    <ReportBox
+                      review={review}
+                      productId={productId}
+                      onDone={() => setReporting(null)}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setReporting(review.id)}
+                      className="mt-2 inline-flex items-center gap-1 text-[10px] text-muted transition hover:text-error"
+                    >
+                      <Flag className="h-3 w-3" aria-hidden="true" />
+                      {t('product.reviewReport')}
+                    </button>
+                  )}
                 </div>
               </div>
             </li>

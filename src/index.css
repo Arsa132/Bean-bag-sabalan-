@@ -849,3 +849,69 @@ html[lang='fa'] h4 {
     display: none;
   }
 }
+
+/* ============================================================
+   Compliance layer: user motion preference, print, focus
+   ============================================================ */
+
+/* The "reduce motion" preference mirrors prefers-reduced-motion. */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion='reduced'] .cursor-glow,
+html[data-motion='reduced'] .tilt-gloss {
+  display: none !important;
+}
+
+html[data-motion='reduced'] .mesh-blob,
+html[data-motion='reduced'] .scene-petal,
+html[data-motion='reduced'] .scene-particle,
+html[data-motion='reduced'] .prod,
+html[data-motion='reduced'] .flyer-cube {
+  animation: none !important;
+}
+
+html[data-motion='reduced'] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Printing shows only the invoice sheet. */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  #root > div > header,
+  #root > div > footer,
+  #root > div > div.fixed,
+  #root > div > nav,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .page-enter {
+    animation: none !important;
+  }
+
+  #invoice-sheet {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}

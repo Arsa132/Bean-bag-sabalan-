@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import { LocaleProvider, useLocale } from './i18n/LocaleContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
+import { ComplianceProvider } from './context/ComplianceContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import AnnouncementBar from './components/AnnouncementBar';
@@ -24,6 +25,12 @@ import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import TrackOrderPage from './pages/TrackOrderPage';
 import AccountPage from './pages/AccountPage';
+import LegalPage from './pages/LegalPage';
+import SupportPage from './pages/SupportPage';
+import InvoicePage from './pages/InvoicePage';
+import AdminPage from './pages/AdminPage';
+import CookieConsent from './components/CookieConsent';
+import ErrorBoundary from './components/ErrorBoundary';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -74,17 +81,23 @@ function Shell() {
 
       <main id="main" className="flex-1 pb-16 lg:pb-0">
         <div key={location.pathname + location.search} className="page-enter">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/shop" element={<ShopPage />} />
-            <Route path="/product/:id" element={<ProductPage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/order" element={<TrackOrderPage />} />
-            <Route path="/order/:code" element={<TrackOrderPage />} />
-            <Route path="/account" element={<AccountPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/shop" element={<ShopPage />} />
+              <Route path="/product/:id" element={<ProductPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/order" element={<TrackOrderPage />} />
+              <Route path="/order/:code" element={<TrackOrderPage />} />
+              <Route path="/invoice/:code" element={<InvoicePage />} />
+              <Route path="/account" element={<AccountPage />} />
+              <Route path="/legal/:slug" element={<LegalPage />} />
+              <Route path="/support" element={<SupportPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </ErrorBoundary>
         </div>
       </main>
 
@@ -93,6 +106,7 @@ function Shell() {
       <MiniCartDrawer />
       <LoginModal />
       <SupportButton />
+      <CookieConsent />
       <ToastHost />
       <FlyToCart />
       <ScrollReveal />
@@ -107,11 +121,13 @@ export default function App() {
       <LocaleProvider>
         <ToastProvider>
           <AuthProvider>
-            <CartProvider>
-              <WishlistProvider>
-                <Shell />
-              </WishlistProvider>
-            </CartProvider>
+            <ComplianceProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  <Shell />
+                </WishlistProvider>
+              </CartProvider>
+            </ComplianceProvider>
           </AuthProvider>
         </ToastProvider>
       </LocaleProvider>

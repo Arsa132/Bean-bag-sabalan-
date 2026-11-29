@@ -1,7 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { messages } from './messages';
+import { complianceMessages } from './complianceMessages';
 import { formatDate, formatMoney, formatNumber } from './format';
 import { readStore, writeStore } from '../lib/storage';
+
+const allMessages = {
+  fa: { ...messages.fa, ...complianceMessages.fa },
+  en: { ...messages.en, ...complianceMessages.en },
+};
 
 const LocaleContext = createContext(null);
 
@@ -27,7 +33,7 @@ export function LocaleProvider({ children }) {
 
   const t = useCallback(
     (key, vars) => {
-      const template = messages[lang]?.[key] ?? messages.fa[key] ?? key;
+      const template = allMessages[lang]?.[key] ?? allMessages.fa[key] ?? key;
       if (!vars) return template;
       return template.replace(/\{(\w+)\}/g, (_, name) => (vars[name] ?? ''));
     },

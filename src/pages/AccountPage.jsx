@@ -1,16 +1,19 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { Heart, LogOut, Package, User } from 'lucide-react';
+import { Heart, LogOut, Package, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLocale } from '../i18n/LocaleContext';
 import { readOrders } from '../lib/orders';
+import { maskAddress, maskPhone } from '../lib/security';
 import { getProduct } from '../data/products';
 import ProductCard from '../components/ProductCard';
+import AccountPrivacy from '../components/account/AccountPrivacy';
 
 const TABS = [
   { id: 'profile', label: 'user.myAccount', Icon: User },
   { id: 'orders', label: 'user.orders', Icon: Package },
   { id: 'wishlist', label: 'user.wishlist', Icon: Heart },
+  { id: 'privacy', label: 'user.privacy', Icon: ShieldCheck },
 ];
 
 export default function AccountPage() {
@@ -35,7 +38,9 @@ export default function AccountPage() {
     );
   }
 
-  const orders = readOrders();
+  const orders = readOrders().filter(
+    (order) => order.userId === user.id || order.userEmail === user.email,
+  );
   const wishlistProducts = ids.map((id) => getProduct(id)).filter(Boolean);
 
   return (
@@ -111,14 +116,15 @@ export default function AccountPage() {
 
             <section className="rounded-xl bg-white p-5 ring-1 ring-blush-deep/60">
               <h2 className="text-[12px] font-semibold text-plum">{t('address.saved')}</h2>
+              <p className="mt-1 text-[10px] text-muted">{t('account.maskedNote')}</p>
               {addresses.length ? (
                 <ul className="mt-3 space-y-2">
                   {addresses.map((address) => (
                     <li key={address.id} className="rounded-lg bg-blush/40 p-3 text-[12px] text-muted">
                       <span className="font-medium text-plum">{address.recipient}</span> ·{' '}
-                      <span dir="ltr">{address.mobile}</span>
+                      <span dir="ltr">{maskPhone(address.mobile)}</span>
                       <br />
-                      {address.full}
+                      {maskAddress(address.full)}
                     </li>
                   ))}
                 </ul>
@@ -166,6 +172,8 @@ export default function AccountPage() {
             </p>
           )
         ) : null}
+
+        {tab === 'privacy' ? <AccountPrivacy /> : null}
 
         {tab === 'wishlist' ? (
           wishlistProducts.length ? (

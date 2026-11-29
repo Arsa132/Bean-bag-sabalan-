@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, ShoppingBag } from 'lucide-react';
 import { DELIVERY_METHODS, useCart } from '../context/CartContext';
@@ -6,7 +6,14 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n/LocaleContext';
 import { findCity, findProvince } from '../data/provinces';
-import { makeOrderCodes, saveOrder } from '../lib/orders';
+import { makeOrderCodes, readOrders, saveOrder } from '../lib/orders';
+import { readReservation, releaseStock, reserveStock, validateStock } from '../lib/inventory';
+import {
+  PRIVACY_VERSION,
+  TERMS_VERSION,
+  vatBreakdown,
+  recordConsent,
+} from '../lib/compliance';
 import CheckoutStepper from '../components/checkout/CheckoutStepper';
 import AddressStep from '../components/checkout/AddressStep';
 import PaymentStep from '../components/checkout/PaymentStep';
@@ -36,9 +43,23 @@ export default function CheckoutPage() {
   const [gateway, setGateway] = useState(false);
   const [order, setOrder] = useState(null);
 
+  // One key per checkout session prevents duplicate orders from a double click.
+  const idempotencyKey = useRef(
+    `co_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+  );
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [step]);
+
+  // Reserve stock while the customer completes payment; the hold expires on its own.
+  useEffect(() => {
+    const active = readReservation();
+    if (!active || active.expired) {
+      reserveStock(items.map((item) => ({ id: item.id, qty: item.qty })));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (order) return <OrderSuccess order={order} />;
 
@@ -56,8 +77,29 @@ export default function CheckoutPage() {
     );
   }
 
-  const placeOrder = async ({ method }) => {
+  const placeOrder = async ({ method, termsAccepted }) => {
     if (submitting) return;
+
+    // Idempotency: a repeated submit returns the order already created.
+    const duplicate = readOrders().find(
+      (item) => item.idempotencyKey === idempotencyKey.current,
+    );
+    if (duplicate) {
+      setOrder(duplicate);
+      return;
+    }
+
+    // Re-check stock at payment time before charging.
+    const shortages = validateStock(items.map((item) => ({ id: item.id, qty: item.qty })));
+    if (shortages.length) {
+      toast(
+        t('checkout.stockError', {
+          items: shortages.map((line) => pick(line.name)).join('، '),
+        }),
+      );
+      return;
+    }
+
     setSubmitting(true);
 
     if (method === 'online') {
@@ -71,12 +113,25 @@ export default function CheckoutPage() {
     const eta = new Date();
     eta.setDate(eta.getDate() + delivery.maxDays);
     const codes = makeOrderCodes();
+    const vat = vatBreakdown(total);
+    const owner = user?.id ?? 'guest';
+
+    if (termsAccepted) {
+      recordConsent(owner, { type: 'terms', version: TERMS_VERSION, source: 'checkout' });
+      recordConsent(owner, { type: 'privacy', version: PRIVACY_VERSION, source: 'checkout' });
+    }
 
     const created = {
       ...codes,
       createdAt: new Date().toISOString(),
       status: method === 'online' ? 'paid' : 'pending',
       payment: method,
+      userId: user?.id ?? null,
+      idempotencyKey: idempotencyKey.current,
+      consent: termsAccepted
+        ? { terms: TERMS_VERSION, privacy: PRIVACY_VERSION, at: new Date().toISOString() }
+        : null,
+      vat: { rate: vat.rate, amount: vat.vat },
       items: items.map((item) => ({
         id: item.id,
         name: item.name,
@@ -106,6 +161,7 @@ export default function CheckoutPage() {
     };
 
     saveOrder(created);
+    releaseStock();
     setOrder(created);
     clear();
     setSubmitting(false);

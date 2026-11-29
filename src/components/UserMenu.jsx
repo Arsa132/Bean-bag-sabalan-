@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, LogOut, Package, User } from 'lucide-react';
+import { Heart, LogOut, Package, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLocale } from '../i18n/LocaleContext';
 
 export default function UserMenu({ compact = false }) {
-  const { user, openLogin, signOut } = useAuth();
+  const { user, isAdmin, openLogin, signOut } = useAuth();
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const wrapper = useRef(null);
@@ -91,6 +91,12 @@ export default function UserMenu({ compact = false }) {
             <Heart className="h-4 w-4 text-brand" aria-hidden="true" />
             {t('user.wishlist')}
           </Link>
+          {isAdmin ? (
+            <Link to="/admin" role="menuitem" onClick={() => setOpen(false)} className={item}>
+              <ShieldCheck className="h-4 w-4 text-brand" aria-hidden="true" />
+              {t('admin.title')}
+            </Link>
+          ) : null}
           <div className="my-1 h-px bg-blush-deep/70" />
           <button
             type="button"

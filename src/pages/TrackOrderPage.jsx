@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, Package, Search } from 'lucide-react';
-import { findOrder, statusIndex } from '../lib/orders';
+import { Ban, Check, FileText, MessageSquareWarning, Package, Search } from 'lucide-react';
+import { findOrder, statusIndex, updateOrder } from '../lib/orders';
+import { useToast } from '../context/ToastContext';
 import { useLocale } from '../i18n/LocaleContext';
 import { Skeleton } from '../components/ui';
 
@@ -17,11 +18,13 @@ export default function TrackOrderPage() {
   const { code } = useParams();
   const navigate = useNavigate();
   const { t, money, pick, num, date } = useLocale();
+  const { toast } = useToast();
 
   const [input, setInput] = useState(code ?? '');
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(Boolean(code));
   const [notFound, setNotFound] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   useEffect(() => {
     if (!code) {
@@ -41,6 +44,15 @@ export default function TrackOrderPage() {
   }, [code]);
 
   const current = order ? statusIndex(order.status) : -1;
+  const canCancel =
+    order && !['shipped', 'delivered', 'cancelled'].includes(order.status);
+
+  const cancelOrder = () => {
+    updateOrder(order.code, { status: 'cancelled' });
+    setOrder({ ...order, status: 'cancelled' });
+    setConfirmCancel(false);
+    toast(t('track.cancelDone'));
+  };
 
   return (
     <div className="mx-auto max-w-2xl px-5 pb-20 pt-8 sm:px-8">
@@ -105,7 +117,11 @@ export default function TrackOrderPage() {
                 </p>
               </div>
               <div className="text-end">
-                <p className="text-[11px] text-muted">{t('success.eta')}</p>
+                <p className="text-[11px] text-muted">{t('success.trackingCode')}</p>
+                <p className="text-[13px] font-semibold text-plum" dir="ltr">
+                  {order.code}
+                </p>
+                <p className="mt-1 text-[11px] text-muted">{t('success.eta')}</p>
                 <p className="text-[13px] font-semibold text-success">
                   {date(order.delivery?.eta ?? order.createdAt)}
                 </p>
@@ -192,6 +208,59 @@ export default function TrackOrderPage() {
                   {money(order.totals.total)}
                 </span>
               </div>
+              <p className="text-[10px] text-muted">{t('track.taxNote')}</p>
+            </div>
+
+            {order.status === 'cancelled' ? (
+              <p className="mt-3 rounded-lg bg-error/10 px-3 py-2 text-[11px] text-error">
+                {t('track.cancelled')}
+              </p>
+            ) : null}
+
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-blush-deep/70 pt-3">
+              <Link
+                to={`/invoice/${order.code}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-blush-deep px-3 py-2 text-[11px] font-medium text-plum transition hover:bg-blush"
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('track.invoice')}
+              </Link>
+              <Link
+                to="/support?tab=complaint"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-blush-deep px-3 py-2 text-[11px] font-medium text-plum transition hover:bg-blush"
+              >
+                <MessageSquareWarning className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('track.complaint')}
+              </Link>
+              {canCancel && !confirmCancel ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmCancel(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-error/40 px-3 py-2 text-[11px] font-medium text-error transition hover:bg-error/10"
+                >
+                  <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('track.cancel')}
+                </button>
+              ) : null}
+              {canCancel && confirmCancel ? (
+                <span className="inline-flex flex-wrap items-center gap-2 rounded-lg bg-error/5 px-3 py-2">
+                  <span className="text-[11px] text-error">{t('track.cancelConfirm')}</span>
+                  <button
+                    type="button"
+                    onClick={cancelOrder}
+                    className="rounded-md bg-error px-2.5 py-1 text-[10px] font-semibold text-white transition hover:bg-error/90"
+                  >
+                    {t('track.cancelYes')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmCancel(false)}
+                    className="rounded-md border border-blush-deep px-2.5 py-1 text-[10px] text-plum transition hover:bg-blush"
+                  >
+                    {t('account.deleteCancel')}
+                  </button>
+                </span>
+              ) : null}
             </div>
           </section>
 

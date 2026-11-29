@@ -1,0 +1,5 @@
+# SPA fallback for Cloudflare Pages.
+# Every route (/shop, /product/:id, /order/:code, /legal/:slug, …) is rendered
+# client-side by React Router, so unknown paths must serve index.html with a
+# 200 instead of Cloudflare's 404 page.
+/*    /index.html   200

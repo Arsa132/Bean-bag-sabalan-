@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchProducts, money } from '../api.js';
+import { fetchProducts } from '../api.js';
+import { productDescription, productName, useI18n } from '../i18n.jsx';
 import { useStore } from '../store.jsx';
+import HeroBike3D from '../components/HeroBike3D.jsx';
 import ProductArt from '../components/ProductArt.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Newsletter from '../components/Newsletter.jsx';
@@ -9,50 +11,27 @@ import { CardSkeletonGrid, ListSkeleton } from '../components/Skeletons.jsx';
 import { IconArrow, IconBolt, IconChip, IconShield, IconStar, IconWind } from '../components/icons.jsx';
 
 const STATS = [
-  { value: '200+', label: 'Bike Models' },
-  { value: '50+', label: 'Top Brands' },
-  { value: '10K+', label: 'Happy Riders' },
-  { value: '25+', label: 'Countries' },
+  { value: '200+', label: 'home.statModels' },
+  { value: '50+', label: 'home.statBrands' },
+  { value: '10K+', label: 'home.statRiders' },
+  { value: '25+', label: 'home.statCountries' },
 ];
 
 const CATEGORIES = [
-  { name: 'Supersport', blurb: 'Track-bred, road-legal', art: 'supersport' },
-  { name: 'Naked Bikes', blurb: 'Stripped back and raw', art: 'naked' },
-  { name: 'Hypersport', blurb: 'Beyond 200 horsepower', art: 'hypersport' },
-  { name: 'Sport Tourer', blurb: 'Distance without compromise', art: 'tourer' },
-  { name: 'Adventure', blurb: 'Where the tarmac ends', art: 'adventure' },
-  { name: 'Street Bikes', blurb: 'Everyday aggression', art: 'street' },
+  { name: 'Supersport', art: 'supersport' },
+  { name: 'Naked Bikes', art: 'naked' },
+  { name: 'Hypersport', art: 'hypersport' },
+  { name: 'Sport Tourer', art: 'tourer' },
+  { name: 'Adventure', art: 'adventure' },
+  { name: 'Street Bikes', art: 'street' },
 ];
 
 const FEATURES = [
-  {
-    icon: IconBolt,
-    title: 'High Performance',
-    text: 'Engines built to chase the redline, with power delivery you can feel in your chest from the first throttle turn.',
-  },
-  {
-    icon: IconChip,
-    title: 'Advanced Technology',
-    text: 'Six-axis IMUs, cornering ABS, launch control and quick shifters keep the electronics working while you focus on the road.',
-  },
-  {
-    icon: IconWind,
-    title: 'Aerodynamic Design',
-    text: 'Winglets, a tucked riding position and a wind-tunnel-honed fairing slice through air instead of fighting it.',
-  },
-  {
-    icon: IconShield,
-    title: 'Premium Safety',
-    text: 'Radial brakes, traction control and multi-level engine maps mean the fastest way is also the safest way.',
-  },
+  { icon: IconBolt, key: 'performance' },
+  { icon: IconChip, key: 'tech' },
+  { icon: IconWind, key: 'aero' },
+  { icon: IconShield, key: 'safety' },
 ];
-
-const TESTIMONIAL = {
-  quote:
-    'I have ridden everything this store lists and the VX-R1 is the one that still makes me take the long way home. The front end talks to you, the electronics stay quiet, and the thing just keeps pulling.',
-  name: 'Mara Okonkwo',
-  role: 'Supersport class rider, fictional',
-};
 
 function SectionHead({ eyebrow, title, accent, action }) {
   return (
@@ -70,6 +49,7 @@ function SectionHead({ eyebrow, title, accent, action }) {
 
 export default function Home() {
   const { addToCart } = useStore();
+  const { t, lang, money, categoryLabel } = useI18n();
   const [bikes, setBikes] = useState(null);
   const [accessories, setAccessories] = useState(null);
 
@@ -93,42 +73,39 @@ export default function Home() {
         <div className="hero-glow" aria-hidden="true" />
         <div className="shell hero-grid">
           <div className="hero-copy">
-            <p className="tag-line">Power. Control. Freedom.</p>
+            <p className="tag-line">{t('home.tag')}</p>
             <h1 className="hero-title">
-              Built for <span className="accent">Speed</span>
+              {t('home.title1')} <span className="accent">{t('home.title2')}</span>
             </h1>
-            <p className="hero-text">
-              Premium sport motorcycles and rider equipment for people who measure a weekend in corners, not kilometres.
-              Fictional machines, real adrenaline.
-            </p>
+            <p className="hero-text">{t('home.text')}</p>
             <div className="hero-actions">
               <Link to="/bikes" className="btn btn-primary btn-lg">
-                Explore bikes
+                {t('home.explore')}
               </Link>
               <Link to="/accessories" className="btn btn-ghost btn-lg">
-                View collection <IconArrow width={18} height={18} />
+                {t('home.collection')} <IconArrow className="icon-dir" width={18} height={18} />
               </Link>
             </div>
 
             <dl className="stats-row">
-              {STATS.map((s) => (
-                <div key={s.label} className="stat">
-                  <dt>{s.value}</dt>
-                  <dd>{s.label}</dd>
+              {STATS.map((stat) => (
+                <div key={stat.label} className="stat">
+                  <dt>{stat.value}</dt>
+                  <dd>{t(stat.label)}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
           <div className="hero-visual">
-            <div className="hero-art">
-              <ProductArt image="supersport" hero />
+            <div className="hero-art hero-art--3d">
+              <HeroBike3D />
               <div className="hero-badge">
-                <span className="hero-badge-label">0–100 km/h</span>
+                <span className="hero-badge-label">{t('home.badgeLabel')}</span>
                 <strong>2.8s</strong>
               </div>
             </div>
-            <p className="hero-art-caption">VORTEX VX-R1 · 214 hp · 999 cc</p>
+            <p className="hero-art-caption">{t('home.caption')}</p>
           </div>
         </div>
       </section>
@@ -137,19 +114,19 @@ export default function Home() {
       <section className="section">
         <div className="shell">
           <SectionHead
-            eyebrow="The 2026 line-up"
-            title="Featured"
-            accent="Bikes"
+            eyebrow={t('home.featuredEyebrow')}
+            title={t('home.featuredTitle')}
+            accent={t('home.featuredAccent')}
             action={
               <Link to="/bikes" className="link-arrow">
-                All bikes <IconArrow width={16} height={16} />
+                {t('home.allBikes')} <IconArrow className="icon-dir" width={16} height={16} />
               </Link>
             }
           />
           {bikes === null ? (
             <CardSkeletonGrid count={3} />
           ) : bikes.length === 0 ? (
-            <p className="muted">No bikes available right now.</p>
+            <p className="muted">{t('home.noBikes')}</p>
           ) : (
             <div className="card-grid">
               {bikes.map((bike) => (
@@ -163,19 +140,27 @@ export default function Home() {
       {/* ---------------------------------------------------------- categories */}
       <section className="section section--tight">
         <div className="shell">
-          <SectionHead eyebrow="Find your discipline" title="Bike" accent="Categories" />
+          <SectionHead
+            eyebrow={t('home.catEyebrow')}
+            title={t('home.catTitle')}
+            accent={t('home.catAccent')}
+          />
           <div className="category-grid">
-            {CATEGORIES.map((cat) => (
-              <Link key={cat.name} to={`/bikes?category=${encodeURIComponent(cat.name)}`} className="category-tile">
+            {CATEGORIES.map((category) => (
+              <Link
+                key={category.name}
+                to={`/bikes?category=${encodeURIComponent(category.name)}`}
+                className="category-tile"
+              >
                 <div className="category-art">
-                  <ProductArt image={cat.art} />
+                  <ProductArt image={category.art} />
                 </div>
                 <div className="category-text">
-                  <h3>{cat.name}</h3>
-                  <p>{cat.blurb}</p>
+                  <h3>{categoryLabel(category.name)}</h3>
+                  <p>{t(`cat.${category.name}.blurb`)}</p>
                 </div>
                 <span className="category-arrow">
-                  <IconArrow width={18} height={18} />
+                  <IconArrow className="icon-dir" width={18} height={18} />
                 </span>
               </Link>
             ))}
@@ -186,33 +171,30 @@ export default function Home() {
       {/* --------------------------------------------------------------- why */}
       <section className="section" id="about">
         <div className="shell">
-          <SectionHead eyebrow="Why sport bikes" title="Engineered for the" accent="Rush" />
+          <SectionHead eyebrow={t('home.whyEyebrow')} title={t('home.whyTitle')} accent={t('home.whyAccent')} />
           <div className="feature-grid">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="feature-card">
+            {FEATURES.map(({ icon: Icon, key }) => (
+              <article key={key} className="feature-card">
                 <span className="feature-icon">
                   <Icon width={22} height={22} />
                 </span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <h3>{t(`feature.${key}.title`)}</h3>
+                <p>{t(`feature.${key}.text`)}</p>
               </article>
             ))}
           </div>
 
           <div className="rush-block">
             <div className="rush-copy">
-              <p className="eyebrow">The feeling</p>
+              <p className="eyebrow">{t('home.rushEyebrow')}</p>
               <h3 className="rush-title">
-                Feel the rush,
+                {t('home.rushTitle1')}
                 <br />
-                live the <span className="accent">speed</span>
+                {t('home.rushTitle2')} <span className="accent">{t('home.rushAccent')}</span>
               </h3>
-              <p className="muted">
-                Nothing else in the world compresses a corner like a sport bike. The noise, the lean, the way the road
-                narrows to a single line — that is what we sell. The hardware is just the invitation.
-              </p>
+              <p className="muted">{t('home.rushText')}</p>
               <Link to="/bikes" className="btn btn-primary">
-                Take the first ride
+                {t('home.rushBtn')}
               </Link>
             </div>
             <div className="rush-visual">
@@ -226,12 +208,12 @@ export default function Home() {
       <section className="section section--tight">
         <div className="shell">
           <SectionHead
-            eyebrow="Upgrade the machine"
-            title="Top"
-            accent="Accessories"
+            eyebrow={t('home.accEyebrow')}
+            title={t('home.accTitle')}
+            accent={t('home.accAccent')}
             action={
               <Link to="/accessories" className="link-arrow">
-                All accessories <IconArrow width={16} height={16} />
+                {t('home.allAcc')} <IconArrow className="icon-dir" width={16} height={16} />
               </Link>
             }
           />
@@ -241,20 +223,24 @@ export default function Home() {
             <ul className="acc-list">
               {accessories.map((item) => (
                 <li key={item.id} className="acc-row">
-                  <Link to={`/product/${item.id}`} className="acc-thumb" aria-label={`View ${item.name}`}>
+                  <Link
+                    to={`/product/${item.id}`}
+                    className="acc-thumb"
+                    aria-label={`${t('common.view')} ${productName(item, lang)}`}
+                  >
                     <ProductArt image={item.image} />
                   </Link>
                   <div className="acc-info">
-                    <p className="card-brand">{item.category}</p>
+                    <p className="card-brand">{categoryLabel(item.category)}</p>
                     <h3>
-                      <Link to={`/product/${item.id}`}>{item.name}</Link>
+                      <Link to={`/product/${item.id}`}>{productName(item, lang)}</Link>
                     </h3>
-                    <p className="muted acc-desc">{item.description}</p>
+                    <p className="muted acc-desc">{productDescription(item, lang)}</p>
                   </div>
                   <div className="acc-buy">
                     <span className="acc-price">{money(item.price)}</span>
                     <button type="button" className="btn btn-primary btn-sm" onClick={() => addToCart(item)}>
-                      Add to cart
+                      {t('common.addToCart')}
                     </button>
                   </div>
                 </li>
@@ -268,34 +254,29 @@ export default function Home() {
       <section className="section" id="community">
         <div className="shell community-grid">
           <div className="community-panel">
-            <p className="eyebrow">Rider community</p>
-            <p className="community-count">
-              15K<span className="accent">+</span>
-            </p>
-            <p className="community-label">riders in the RIDEX community</p>
-            <p className="muted">
-              Ride-outs, track days, tyre talk and the occasional argument about which colour is fastest. Join the
-              grid — it is a demo, so nobody will actually call you at 6am.
-            </p>
+            <p className="eyebrow">{t('home.communityEyebrow')}</p>
+            <p className="community-count">{t('home.communityCount')}</p>
+            <p className="community-label">{t('home.communityLabel')}</p>
+            <p className="muted">{t('home.communityText')}</p>
             <a href="#newsletter" className="btn btn-primary">
-              Join now
+              {t('home.joinNow')}
             </a>
           </div>
 
           <figure className="testimonial">
-            <div className="stars" aria-label="Rated 5 out of 5">
+            <div className="stars" aria-label="5/5">
               {Array.from({ length: 5 }).map((_, i) => (
                 <IconStar key={i} width={16} height={16} fill="currentColor" />
               ))}
             </div>
-            <blockquote>“{TESTIMONIAL.quote}”</blockquote>
+            <blockquote>“{t('home.testimonialQuote')}”</blockquote>
             <figcaption>
               <span className="avatar" aria-hidden="true">
-                {TESTIMONIAL.name.charAt(0)}
+                {t('home.testimonialName').charAt(0)}
               </span>
               <span>
-                <strong>{TESTIMONIAL.name}</strong>
-                <small className="muted">{TESTIMONIAL.role}</small>
+                <strong>{t('home.testimonialName')}</strong>
+                <small className="muted">{t('home.testimonialRole')}</small>
               </span>
             </figcaption>
           </figure>
@@ -306,11 +287,11 @@ export default function Home() {
       <section className="section section--tight" id="newsletter">
         <div className="shell newsletter-panel">
           <div>
-            <p className="eyebrow">Stay on the grid</p>
+            <p className="eyebrow">{t('home.newsEyebrow')}</p>
             <h2 className="section-title">
-              Get the drop on new <span className="accent">machines</span>
+              {t('home.newsTitle1')} <span className="accent">{t('home.newsAccent')}</span>
             </h2>
-            <p className="muted">One email a month. New models, rider stories, zero noise.</p>
+            <p className="muted">{t('home.newsText')}</p>
           </div>
           <Newsletter />
         </div>

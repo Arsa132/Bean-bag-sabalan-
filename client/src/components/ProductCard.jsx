@@ -1,23 +1,27 @@
 import { Link } from 'react-router-dom';
-import { money } from '../api.js';
+import { productName, useI18n } from '../i18n.jsx';
 import { useStore } from '../store.jsx';
+import { useTilt } from '../useTilt.js';
 import ProductArt from './ProductArt.jsx';
 import { IconHeart } from './icons.jsx';
 
 export default function ProductCard({ product, showSpecs = true }) {
   const { addToCart, wishlist, toggleWishlist } = useStore();
+  const { t, lang, money } = useI18n();
+  const tiltRef = useTilt();
   const saved = wishlist.includes(product.id);
+  const name = productName(product, lang);
 
   return (
-    <article className="product-card">
+    <article className="product-card tilt" ref={tiltRef}>
       <div className="card-art">
-        {product.type === 'bike' && <span className="tag tag--model">2026 MODEL</span>}
+        {product.type === 'bike' && <span className="tag tag--model">{t('common.model2026')}</span>}
         <button
           type="button"
           className={`heart${saved ? ' is-saved' : ''}`}
           onClick={() => toggleWishlist(product)}
           aria-pressed={saved}
-          aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          aria-label={saved ? `${t('common.remove')} ${name}` : `${t('common.wishlist')}: ${name}`}
         >
           <IconHeart width={17} height={17} fill={saved ? 'currentColor' : 'none'} />
         </button>
@@ -27,7 +31,7 @@ export default function ProductCard({ product, showSpecs = true }) {
       <div className="card-body">
         <p className="card-brand">{product.brand}</p>
         <h3 className="card-title">
-          <Link to={`/product/${product.id}`}>{product.name}</Link>
+          <Link to={`/product/${product.id}`}>{name}</Link>
         </h3>
         <p className="card-price">{money(product.price)}</p>
 
@@ -35,19 +39,19 @@ export default function ProductCard({ product, showSpecs = true }) {
           <dl className="spec-row">
             {product.hp ? (
               <div>
-                <dt>HP</dt>
+                <dt>{t('common.hp')}</dt>
                 <dd>{product.hp}</dd>
               </div>
             ) : null}
             {product.cc ? (
               <div>
-                <dt>CC</dt>
+                <dt>{t('common.cc')}</dt>
                 <dd>{product.cc}</dd>
               </div>
             ) : null}
             {product.weight ? (
               <div>
-                <dt>KG</dt>
+                <dt>{t('common.kg')}</dt>
                 <dd>{product.weight}</dd>
               </div>
             ) : null}
@@ -56,10 +60,10 @@ export default function ProductCard({ product, showSpecs = true }) {
 
         <div className="card-actions">
           <Link to={`/product/${product.id}`} className="btn btn-ghost btn-sm">
-            View
+            {t('common.view')}
           </Link>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => addToCart(product)}>
-            Add to cart
+            {t('common.addToCart')}
           </button>
         </div>
       </div>

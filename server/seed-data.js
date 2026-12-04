@@ -4,7 +4,8 @@
 export const products = [
   {
     id: 'vortex-vx-r1',
-    name: 'VX-R1',
+    nameEn: 'VX-R1',
+    nameFa: 'وی‌ایکس-آر۱',
     brand: 'VORTEX',
     type: 'bike',
     category: 'Supersport',
@@ -14,12 +15,15 @@ export const products = [
     weight: 193,
     image: 'supersport',
     isFeatured: true,
-    description:
+    descriptionEn:
       'The VX-R1 is VORTEX at its most uncompromising. A razor-sharp aluminium beam frame, a counter-rotating crank and aero winglets carved in the wind tunnel turn every straight into a launch pad and every corner into a scalpel cut.',
+    descriptionFa:
+      'وی‌ایکس-آر۱ خالص‌ترین شکل ورتکس است. شاسی تیرآهن آلومینیومی تیز، میل‌لنگ چرخان معکوس و باله‌های آیرودینامیکی که در تونل باد تراشیده شده‌اند، هر مستقیم را به سکوی پرتاب و هر پیچ را به برش تیغ جراحی تبدیل می‌کنند.',
   },
   {
     id: 'nova-zr-10',
-    name: 'ZR-10',
+    nameEn: 'ZR-10',
+    nameFa: 'زدآر-۱۰',
     brand: 'NOVA',
     type: 'bike',
     category: 'Hypersport',
@@ -29,12 +33,15 @@ export const products = [
     weight: 201,
     image: 'hypersport',
     isFeatured: true,
-    description:
+    descriptionEn:
       'Built around a screaming inline four, the ZR-10 delivers hypersport pace with surprising civility. Launch control, track-tuned suspension and a 6-axis IMU keep the front wheel where it belongs — mostly.',
+    descriptionFa:
+      'زدآر-۱۰ حول یک موتور چهار سیلندر جیغ‌کش ساخته شده و سرعت هایپراسپرت را با آرامش شگفت‌انگیزی ارائه می‌دهد. کنترل پرتاب، تعلیق تنظیم‌شده برای پیست و یک IMU شش‌محوره چرخ جلو را همان‌جا نگه می‌دارند که باید — بیشتر وقت‌ها.',
   },
   {
     id: 'apex-s-1000',
-    name: 'S-1000',
+    nameEn: 'S-1000',
+    nameFa: 'اس-۱۰۰۰',
     brand: 'APEX',
     type: 'bike',
     category: 'Naked Bikes',
@@ -44,12 +51,15 @@ export const products = [
     weight: 178,
     image: 'naked',
     isFeatured: true,
-    description:
+    descriptionEn:
       'No fairing, no compromise. The S-1000 strips the sport bike down to its essentials: a torque-rich engine, wide bars and a riding position that owns the city block. The street is the track.',
+    descriptionFa:
+      'بدون فیرینگ، بدون مصالحه. اس-۱۰۰۰ موتور اسپرت را تا جوهره‌اش خلاصه می‌کند: موتوری پرگشتاور، فرمان پهن و موقعیت نشستنی که خیابان را مال خود می‌کند. خیابان همان پیست است.',
   },
   {
     id: 'rift-st-9',
-    name: 'ST-9',
+    nameEn: 'ST-9',
+    nameFa: 'اس‌تی-۹',
     brand: 'RIFT',
     type: 'bike',
     category: 'Sport Tourer',
@@ -59,12 +69,15 @@ export const products = [
     weight: 214,
     image: 'tourer',
     isFeatured: false,
-    description:
+    descriptionEn:
       'A continent-crushing sport tourer with a semi-active chassis, heated grips and a 23-litre tank. The ST-9 eats mountain passes and motorway miles with the same appetite.',
+    descriptionFa:
+      'یک اسپرت‌تورر قاره‌پیما با شاسی نیمه‌فعال، گریپ‌های گرم‌شونده و باک ۲۳ لیتری. اس‌تی-۹ گردنه‌های کوهستانی و کیلومترهای آزادراه را با یک اشتها می‌بلعد.',
   },
   {
     id: 'terra-ax-800',
-    name: 'AX-800',
+    nameEn: 'AX-800',
+    nameFa: 'ای‌ایکس-۸۰۰',
     brand: 'TERRA',
     type: 'bike',
     category: 'Adventure',
@@ -74,12 +87,15 @@ export const products = [
     weight: 229,
     image: 'adventure',
     isFeatured: false,
-    description:
+    descriptionEn:
       'Spoked wheels, long-travel suspension and a low-slung fuel cell for a planted centre of gravity. The AX-800 goes where the tarmac ends and keeps going.',
+    descriptionFa:
+      'چرخ‌های پره‌دار، تعلیق بلندسفر و مخزن سوخت پایین‌نشین برای مرکز ثقل چسبیده به زمین. ای‌ایکس-۸۰۰ جایی می‌رود که آسفالت تمام می‌شود و باز هم ادامه می‌دهد.',
   },
   {
     id: 'pulse-sr-600',
-    name: 'SR-600',
+    nameEn: 'SR-600',
+    nameFa: 'اس‌آر-۶۰۰',
     brand: 'PULSE',
     type: 'bike',
     category: 'Street Bikes',
@@ -89,13 +105,16 @@ export const products = [
     weight: 187,
     image: 'street',
     isFeatured: false,
-    description:
+    descriptionEn:
       'The perfect first big bike. Light, flickable and forgiving, the SR-600 pairs a willing parallel twin with sharp street styling and running costs that leave room for tyres.',
+    descriptionFa:
+      'اولین موتور بزرگ ایده‌آل. سبک، چابک و بخشنده؛ اس‌آر-۶۰۰ یک موتور دوسیلندر موازی سرزنده را با استایل خیابانی تیز و هزینه‌های نگهداری‌ای ترکیب می‌کند که برای لاستیک هم جا می‌گذارد.',
   },
   {
     id: 'titanium-exhaust',
-    name: 'Titanium Exhaust',
-    brand: 'RIDEX',
+    nameEn: 'Titanium Exhaust',
+    nameFa: 'اگزوز تیتانیومی',
+    brand: 'SAMANBOY',
     type: 'accessory',
     category: 'Exhaust',
     price: 1299,
@@ -104,13 +123,16 @@ export const products = [
     weight: 4,
     image: 'exhaust',
     isFeatured: false,
-    description:
+    descriptionEn:
       'Full titanium slip-on system with a carbon end cap. Sheds 3.2 kg, sharpens throttle response and adds a deeper, harder-edged note right through the rev range.',
+    descriptionFa:
+      'سیستم اسلیپ‌آن تمام‌تیتانیومی با درپوش کربنی. ۳٫۲ کیلوگرم سبک‌تر، پاسخ گاز تیزتر و صدایی عمیق‌تر و خشن‌تر در تمام محدوده دور موتور.',
   },
   {
     id: 'racing-windshield',
-    name: 'Racing Windshield',
-    brand: 'RIDEX',
+    nameEn: 'Racing Windshield',
+    nameFa: 'شیشه جلوی مسابقه‌ای',
+    brand: 'SAMANBOY',
     type: 'accessory',
     category: 'Bodywork',
     price: 199,
@@ -119,13 +141,16 @@ export const products = [
     weight: 1,
     image: 'windshield',
     isFeatured: false,
-    description:
+    descriptionEn:
       'Double-bubble race screen in 3 mm polycarbonate. Cuts helmet buffeting at speed and slots straight into the factory mounts — no drilling, no fuss.',
+    descriptionFa:
+      'شیشه مسابقه‌ای دابل‌بابل از پلی‌کربنات ۳ میلی‌متری. لرزش کلاه را در سرعت کم می‌کند و مستقیم روی پایه‌های کارخانه سوار می‌شود — بدون سوراخ‌کاری و دردسر.',
   },
   {
     id: 'performance-brakes',
-    name: 'Performance Brakes',
-    brand: 'RIDEX',
+    nameEn: 'Performance Brakes',
+    nameFa: 'ترمزهای پرقدرت',
+    brand: 'SAMANBOY',
     type: 'accessory',
     category: 'Braking',
     price: 899,
@@ -134,7 +159,9 @@ export const products = [
     weight: 3,
     image: 'brakes',
     isFeatured: false,
-    description:
+    descriptionEn:
       'Monobloc four-piston calipers with sintered pads and 320 mm floating discs. Sharper initial bite, less fade, and a lever feel you can read with two fingers.',
+    descriptionFa:
+      'کالیپرهای چهار پیستون مونوبلاک با لنت‌های سینتر و دیسک‌های شناور ۳۲۰ میلی‌متری. گاز اولیه تیزتر، افت کمتر و حسی روی اهرم که با دو انگشت می‌خوانید.',
   },
 ];

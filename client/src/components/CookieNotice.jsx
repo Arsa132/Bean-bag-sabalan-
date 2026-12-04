@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n } from '../i18n.jsx';
 
-const KEY = 'ridex.cookie-notice.v1';
+const KEY = 'samanboy.cookie-notice.v1';
+const LEGACY_KEY = 'ridex.cookie-notice.v1';
 
 export default function CookieNotice() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem(KEY)) setVisible(true);
+      if (!localStorage.getItem(KEY) && !localStorage.getItem(LEGACY_KEY)) setVisible(true);
     } catch {
       setVisible(true);
     }
@@ -26,14 +29,14 @@ export default function CookieNotice() {
   if (!visible) return null;
 
   return (
-    <div className="cookie-notice" role="region" aria-label="Cookie and storage notice">
+    <div className="cookie-notice" role="region" aria-label={t('cookie.btn')}>
       <p>
-        This demo store uses your browser&apos;s local storage to remember your cart and wishlist. No advertising or
-        tracking cookies are set. Read the <Link to="/privacy">privacy policy</Link>.
+        {t('cookie.text')}
+        <Link to="/privacy">{t('cookie.privacyLink')}</Link>.
       </p>
       <div className="cookie-actions">
         <button type="button" className="btn btn-primary btn-sm" onClick={dismiss}>
-          Got it
+          {t('cookie.btn')}
         </button>
       </div>
     </div>

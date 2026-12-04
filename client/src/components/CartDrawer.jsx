@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { money } from '../api.js';
+import { useI18n } from '../i18n.jsx';
 import { useStore } from '../store.jsx';
 import ProductArt from './ProductArt.jsx';
 import { IconClose, IconMinus, IconPlus } from './icons.jsx';
 
 export default function CartDrawer() {
   const { cart, drawerOpen, closeDrawer, setQty, removeFromCart, subtotal, count } = useStore();
+  const { t, lang, money } = useI18n();
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -15,15 +16,21 @@ export default function CartDrawer() {
     return () => document.removeEventListener('keydown', onKey);
   }, [drawerOpen, closeDrawer]);
 
+  const itemName = (item) => (lang === 'fa' ? item.name_fa : item.name_en) || item.name_en;
+
   return (
     <>
       <div className={`drawer-backdrop${drawerOpen ? ' is-open' : ''}`} onClick={closeDrawer} role="presentation" />
-      <aside className={`drawer${drawerOpen ? ' is-open' : ''}`} aria-hidden={!drawerOpen} aria-label="Shopping cart">
+      <aside
+        className={`drawer${drawerOpen ? ' is-open' : ''}`}
+        aria-hidden={!drawerOpen}
+        aria-label={t('drawer.title')}
+      >
         <header className="drawer-head">
           <h2>
-            Your cart <span className="count-pill">{count}</span>
+            {t('drawer.title')} <span className="count-pill">{count}</span>
           </h2>
-          <button type="button" className="icon-btn" onClick={closeDrawer} aria-label="Close cart">
+          <button type="button" className="icon-btn" onClick={closeDrawer} aria-label={t('common.close')}>
             <IconClose />
           </button>
         </header>
@@ -31,9 +38,9 @@ export default function CartDrawer() {
         <div className="drawer-body">
           {cart.length === 0 ? (
             <div className="drawer-empty">
-              <p className="muted">Nothing in the garage yet.</p>
+              <p className="muted">{t('drawer.empty')}</p>
               <Link to="/bikes" className="btn btn-primary btn-sm" onClick={closeDrawer}>
-                Browse bikes
+                {t('common.browseBikes')}
               </Link>
             </div>
           ) : (
@@ -46,14 +53,14 @@ export default function CartDrawer() {
                   <div className="cart-line-info">
                     <p className="cart-line-brand">{item.brand}</p>
                     <Link to={`/product/${item.id}`} className="cart-line-name" onClick={closeDrawer}>
-                      {item.name}
+                      {itemName(item)}
                     </Link>
                     <p className="cart-line-price">{money(item.price)}</p>
                     <div className="qty">
                       <button
                         type="button"
                         onClick={() => setQty(item.id, item.qty - 1)}
-                        aria-label={`Decrease quantity of ${item.name}`}
+                        aria-label={`${t('detail.decrease')}: ${itemName(item)}`}
                       >
                         <IconMinus width={14} height={14} />
                       </button>
@@ -61,7 +68,7 @@ export default function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => setQty(item.id, item.qty + 1)}
-                        aria-label={`Increase quantity of ${item.name}`}
+                        aria-label={`${t('detail.increase')}: ${itemName(item)}`}
                       >
                         <IconPlus width={14} height={14} />
                       </button>
@@ -71,9 +78,9 @@ export default function CartDrawer() {
                     type="button"
                     className="link-danger"
                     onClick={() => removeFromCart(item.id)}
-                    aria-label={`Remove ${item.name}`}
+                    aria-label={`${t('common.remove')} ${itemName(item)}`}
                   >
-                    Remove
+                    {t('common.remove')}
                   </button>
                 </li>
               ))}
@@ -84,15 +91,15 @@ export default function CartDrawer() {
         {cart.length > 0 && (
           <footer className="drawer-foot">
             <div className="row-between">
-              <span className="muted">Subtotal</span>
+              <span className="muted">{t('common.subtotal')}</span>
               <strong>{money(subtotal)}</strong>
             </div>
-            <p className="tiny muted">Shipping and taxes calculated at checkout. Demo store — no payment is taken.</p>
+            <p className="tiny muted">{t('drawer.shippingNote')}</p>
             <Link to="/checkout" className="btn btn-primary btn-block" onClick={closeDrawer}>
-              Checkout
+              {t('common.checkout')}
             </Link>
             <Link to="/cart" className="btn btn-ghost btn-block" onClick={closeDrawer}>
-              View cart
+              {t('drawer.viewCart')}
             </Link>
           </footer>
         )}

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useI18n } from '../i18n.jsx';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import Toasts from './Toasts.jsx';
@@ -8,6 +9,7 @@ import CookieNotice from './CookieNotice.jsx';
 
 export default function Layout() {
   const { pathname, hash } = useLocation();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (hash) {
@@ -23,7 +25,7 @@ export default function Layout() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
-        Skip to content
+        {t('header.skip')}
       </a>
       <Header />
       <main id="main">

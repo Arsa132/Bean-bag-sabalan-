@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchProduct, fetchRelated, money } from '../api.js';
+import { fetchProduct, fetchRelated } from '../api.js';
+import { productDescription, productName, useI18n } from '../i18n.jsx';
 import { useStore } from '../store.jsx';
 import ProductArt from '../components/ProductArt.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -9,6 +10,7 @@ import { IconHeart, IconMinus, IconPlus } from '../components/icons.jsx';
 export default function ProductDetail() {
   const { id } = useParams();
   const { addToCart, wishlist, toggleWishlist } = useStore();
+  const { t, lang, money, categoryLabel } = useI18n();
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
   const [qty, setQty] = useState(1);
@@ -38,10 +40,10 @@ export default function ProductDetail() {
     return (
       <div className="page">
         <div className="shell empty-state">
-          <h1>Machine not found</h1>
-          <p className="muted">That product is not in the catalogue.</p>
+          <h1>{t('detail.notFound')}</h1>
+          <p className="muted">{t('detail.notFoundText')}</p>
           <Link to="/bikes" className="btn btn-primary">
-            Back to bikes
+            {t('detail.backToBikes')}
           </Link>
         </div>
       </div>
@@ -66,59 +68,70 @@ export default function ProductDetail() {
   }
 
   const saved = wishlist.includes(product.id);
+  const name = productName(product, lang);
   const specs = [
-    { label: 'Horsepower', value: product.hp ? `${product.hp} hp` : '—' },
-    { label: 'Displacement', value: product.cc ? `${product.cc} cc` : '—' },
-    { label: 'Weight', value: product.weight ? `${product.weight} kg` : '—' },
-    { label: 'Category', value: product.category },
+    { label: t('detail.horsepower'), value: product.hp ? `${product.hp} hp` : '—' },
+    { label: t('detail.displacement'), value: product.cc ? `${product.cc} cc` : '—' },
+    { label: t('detail.weight'), value: product.weight ? `${product.weight} kg` : '—' },
+    { label: t('detail.category'), value: categoryLabel(product.category) },
   ];
 
   return (
     <div className="page">
       <div className="shell">
         <nav className="breadcrumb" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
+          <Link to="/">{t('common.home')}</Link>
           <span>/</span>
           <Link to={product.type === 'bike' ? '/bikes' : '/accessories'}>
-            {product.type === 'bike' ? 'Bikes' : 'Accessories'}
+            {product.type === 'bike' ? t('nav.bikes') : t('nav.accessories')}
           </Link>
           <span>/</span>
-          <span aria-current="page">{product.brand} {product.name}</span>
+          <span aria-current="page">
+            {product.brand} {name}
+          </span>
         </nav>
 
         <div className="detail-grid">
           <div className="detail-art">
-            {product.type === 'bike' && <span className="tag tag--model">2026 MODEL</span>}
+            {product.type === 'bike' && <span className="tag tag--model">{t('common.model2026')}</span>}
             <ProductArt image={product.image} hero />
           </div>
 
           <div className="detail-info">
             <p className="eyebrow">{product.brand}</p>
-            <h1 className="detail-title">{product.name}</h1>
+            <h1 className="detail-title">{name}</h1>
             <p className="detail-price">{money(product.price)}</p>
-            <p className="detail-desc">{product.description}</p>
+            <p className="detail-desc">{productDescription(product, lang)}</p>
 
             <dl className="spec-grid">
-              {specs.map((s) => (
-                <div key={s.label}>
-                  <dt>{s.label}</dt>
-                  <dd>{s.value}</dd>
+              {specs.map((spec) => (
+                <div key={spec.label}>
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
                 </div>
               ))}
             </dl>
 
             <div className="detail-buy">
               <div className="qty qty--lg">
-                <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
+                <button
+                  type="button"
+                  onClick={() => setQty((value) => Math.max(1, value - 1))}
+                  aria-label={t('detail.decrease')}
+                >
                   <IconMinus width={15} height={15} />
                 </button>
                 <span aria-live="polite">{qty}</span>
-                <button type="button" onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label="Increase quantity">
+                <button
+                  type="button"
+                  onClick={() => setQty((value) => Math.min(20, value + 1))}
+                  aria-label={t('detail.increase')}
+                >
                   <IconPlus width={15} height={15} />
                 </button>
               </div>
               <button type="button" className="btn btn-primary btn-lg" onClick={() => addToCart(product, qty)}>
-                Add to cart
+                {t('common.addToCart')}
               </button>
               <button
                 type="button"
@@ -127,14 +140,14 @@ export default function ProductDetail() {
                 aria-pressed={saved}
               >
                 <IconHeart width={18} height={18} fill={saved ? 'currentColor' : 'none'} />
-                {saved ? 'Saved' : 'Wishlist'}
+                {saved ? t('common.saved') : t('common.wishlist')}
               </button>
             </div>
 
             <ul className="detail-notes">
-              <li>Demo checkout — no payment is processed and no order is shipped.</li>
-              <li>Fictional product: brand, model and specifications are invented for this demonstration.</li>
-              <li>Always wear protective gear and follow local road laws.</li>
+              <li>{t('detail.note1')}</li>
+              <li>{t('detail.note2')}</li>
+              <li>{t('detail.note3')}</li>
             </ul>
           </div>
         </div>
@@ -143,7 +156,7 @@ export default function ProductDetail() {
           <section className="section section--tight">
             <div className="section-head">
               <h2 className="section-title">
-                You might also <span className="accent">like</span>
+                {t('detail.related1')} <span className="accent">{t('detail.related2')}</span>
               </h2>
             </div>
             <div className="card-grid">

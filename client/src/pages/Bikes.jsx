@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { fetchProducts } from '../api.js';
+import { useI18n } from '../i18n.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { CardSkeletonGrid } from '../components/Skeletons.jsx';
 import { IconSearch } from '../components/icons.jsx';
@@ -16,13 +17,14 @@ export const BIKE_CATEGORIES = [
 ];
 
 export default function Bikes() {
+  const { t, categoryLabel } = useI18n();
   const [params, setParams] = useSearchParams();
   const category = params.get('category') || 'All';
   const [sort, setSort] = useState('featured');
   const [query, setQuery] = useState(params.get('q') || '');
   const [debounced, setDebounced] = useState(query);
   const [bikes, setBikes] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const id = setTimeout(() => setDebounced(query.trim()), 300);
@@ -32,13 +34,13 @@ export default function Bikes() {
   useEffect(() => {
     let alive = true;
     setBikes(null);
-    setError('');
+    setError(false);
     fetchProducts({ type: 'bike', category, sort, q: debounced })
       .then((rows) => alive && setBikes(rows))
       .catch(() => {
         if (!alive) return;
         setBikes([]);
-        setError('Could not load the bikes. Please refresh and try again.');
+        setError(true);
       });
     return () => {
       alive = false;
@@ -56,18 +58,15 @@ export default function Bikes() {
     <div className="page">
       <div className="shell">
         <header className="page-head">
-          <p className="eyebrow">The full line-up</p>
+          <p className="eyebrow">{t('bikes.eyebrow')}</p>
           <h1 className="page-title">
-            Sport <span className="accent">Bikes</span>
+            {t('bikes.title1')} <span className="accent">{t('bikes.title2')}</span>
           </h1>
-          <p className="page-lede">
-            Six fictional machines across six disciplines. Every specification is indicative and every brand is invented
-            for this demonstration.
-          </p>
+          <p className="page-lede">{t('bikes.lede')}</p>
         </header>
 
         <div className="toolbar">
-          <div className="chip-row" role="group" aria-label="Filter by category">
+          <div className="chip-row" role="group" aria-label={t('common.filterCategory')}>
             {BIKE_CATEGORIES.map((name) => (
               <button
                 key={name}
@@ -76,7 +75,7 @@ export default function Bikes() {
                 onClick={() => selectCategory(name)}
                 aria-pressed={category === name}
               >
-                {name}
+                {name === 'All' ? t('common.all') : categoryLabel(name)}
               </button>
             ))}
           </div>
@@ -85,23 +84,23 @@ export default function Bikes() {
             <div className="search">
               <IconSearch width={17} height={17} />
               <label className="sr-only" htmlFor="bike-search">
-                Search bikes
+                {t('common.searchBikes')}
               </label>
               <input
                 id="bike-search"
                 type="search"
-                placeholder="Search model or brand"
+                placeholder={t('common.searchBikes')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
             <label className="select">
-              <span className="sr-only">Sort bikes</span>
+              <span className="sr-only">{t('common.sort')}</span>
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-                <option value="name">Brand A–Z</option>
+                <option value="featured">{t('common.featured')}</option>
+                <option value="price-asc">{t('common.sortPriceAsc')}</option>
+                <option value="price-desc">{t('common.sortPriceDesc')}</option>
+                <option value="name">{t('common.sortBrand')}</option>
               </select>
             </label>
           </div>
@@ -109,20 +108,20 @@ export default function Bikes() {
 
         {bikes !== null && !error && (
           <p className="result-count" aria-live="polite">
-            {bikes.length} {bikes.length === 1 ? 'bike' : 'bikes'}
-            {category !== 'All' ? ` in ${category}` : ''}
-            {debounced ? ` matching “${debounced}”` : ''}
+            {t(bikes.length === 1 ? 'bikes.resultOne' : 'bikes.results', { count: bikes.length })}
+            {category !== 'All' ? t('bikes.inCategory', { category: categoryLabel(category) }) : ''}
+            {debounced ? t('bikes.matching', { q: debounced }) : ''}
           </p>
         )}
 
-        {error && <p className="field-error">{error}</p>}
+        {error && <p className="field-error">{t('bikes.error')}</p>}
 
         {bikes === null ? (
           <CardSkeletonGrid count={6} />
         ) : bikes.length === 0 ? (
           <div className="empty-state">
-            <h2>No bikes match that search</h2>
-            <p className="muted">Try another category or clear the search box.</p>
+            <h2>{t('bikes.empty')}</h2>
+            <p className="muted">{t('bikes.emptyText')}</p>
             <button
               type="button"
               className="btn btn-ghost"
@@ -131,7 +130,7 @@ export default function Bikes() {
                 selectCategory('All');
               }}
             >
-              Clear filters
+              {t('common.clearFilters')}
             </button>
           </div>
         ) : (

@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../i18n.jsx';
 import { useStore } from '../store.jsx';
 import { IconClose } from './icons.jsx';
 
-const MODELS = [
-  'VORTEX VX-R1',
-  'NOVA ZR-10',
-  'APEX S-1000',
-  'RIFT ST-9',
-  'TERRA AX-800',
-  'PULSE SR-600',
-];
+const MODELS = ['VORTEX VX-R1', 'NOVA ZR-10', 'APEX S-1000', 'RIFT ST-9', 'TERRA AX-800', 'PULSE SR-600'];
 
 export default function TestRideDialog({ open, onClose }) {
+  const { t } = useI18n();
   const { toast } = useStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -29,10 +24,10 @@ export default function TestRideDialog({ open, onClose }) {
 
   const submit = (e) => {
     e.preventDefault();
-    if (name.trim().length < 2) return setError('Please enter your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return setError('Please enter a valid email address.');
+    if (name.trim().length < 2) return setError(t('testRide.errName'));
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return setError(t('testRide.errEmail'));
     setError('');
-    toast(`Test ride request received for the ${model} — demo only, no booking was made.`, 'success');
+    toast(t('testRide.success', { model }), 'success');
     setName('');
     setEmail('');
     onClose();
@@ -47,32 +42,25 @@ export default function TestRideDialog({ open, onClose }) {
         aria-labelledby="test-ride-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="icon-btn modal-close" onClick={onClose} aria-label="Close">
+        <button type="button" className="icon-btn modal-close" onClick={onClose} aria-label={t('common.close')}>
           <IconClose />
         </button>
-        <p className="eyebrow">Demo booking</p>
+        <p className="eyebrow">{t('testRide.eyebrow')}</p>
         <h2 id="test-ride-title" className="modal-title">
-          Book a test ride
+          {t('testRide.title')}
         </h2>
-        <p className="muted">
-          Pick a model and we will pretend to call you. This form is a demonstration and does not create a real booking.
-        </p>
+        <p className="muted">{t('testRide.text')}</p>
         <form className="form" onSubmit={submit} noValidate>
           <label className="field">
-            <span>Your name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex Rider" />
+            <span>{t('testRide.name')}</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="field">
-            <span>Email</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="alex@example.com"
-            />
+            <span>{t('testRide.email')}</span>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label className="field">
-            <span>Model</span>
+            <span>{t('testRide.model')}</span>
             <select value={model} onChange={(e) => setModel(e.target.value)}>
               {MODELS.map((m) => (
                 <option key={m} value={m}>
@@ -83,7 +71,7 @@ export default function TestRideDialog({ open, onClose }) {
           </label>
           {error && <p className="field-error">{error}</p>}
           <button type="submit" className="btn btn-primary btn-block">
-            Request test ride
+            {t('testRide.submit')}
           </button>
         </form>
       </div>

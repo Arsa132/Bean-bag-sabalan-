@@ -41,9 +41,13 @@ export const createOrder = (payload) =>
 export const subscribe = (email) =>
   request('/subscribers', { method: 'POST', body: JSON.stringify({ email }) });
 
-export const money = (value) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(value);
+export const fetchWishlist = (user) =>
+  request(`/wishlist?user=${encodeURIComponent(user)}`);
+
+export const saveWishlistItem = (user, productId) =>
+  request('/wishlist', { method: 'POST', body: JSON.stringify({ user, productId }) });
+
+export const deleteWishlistItem = (user, productId) =>
+  request(`/wishlist?user=${encodeURIComponent(user)}&productId=${encodeURIComponent(productId)}`, {
+    method: 'DELETE',
+  });

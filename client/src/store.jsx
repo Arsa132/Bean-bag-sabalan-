@@ -1,7 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { deleteWishlistItem, fetchWishlist, saveWishlistItem } from './api.js';
+import { productName, useI18n } from './i18n.jsx';
 
-const CART_KEY = 'ridex.cart.v1';
-const WISHLIST_KEY = 'ridex.wishlist.v1';
+const CART_KEY = 'samanboy.cart.v1';
+const WISHLIST_KEY = 'samanboy.wishlist.v1';
+const USER_KEY = 'samanboy.user.v1';
+const LEGACY_CART_KEY = 'ridex.cart.v1';
+const LEGACY_WISHLIST_KEY = 'ridex.wishlist.v1';
 
 const StoreContext = createContext(null);
 
@@ -14,23 +19,86 @@ function readStored(key, fallback) {
   }
 }
 
+function getUserKey() {
+  try {
+    const existing = localStorage.getItem(USER_KEY);
+    if (existing && /^[A-Za-z0-9-]{8,64}$/.test(existing)) return existing;
+    const key =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `anon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(USER_KEY, key);
+    return key;
+  } catch {
+    return 'anon-local-fallback';
+  }
+}
+
+function normalizeCart(items) {
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter((item) => item && item.id)
+    .map((item) => ({
+      ...item,
+      name_en: item.name_en || item.name || '',
+      name_fa: item.name_fa || item.name_en || item.name || '',
+    }));
+}
+
+function initialCart() {
+  const current = readStored(CART_KEY, null);
+  if (Array.isArray(current)) return normalizeCart(current);
+  return normalizeCart(readStored(LEGACY_CART_KEY, []));
+}
+
+function initialWishlist() {
+  const current = readStored(WISHLIST_KEY, null);
+  if (Array.isArray(current)) return current;
+  return readStored(LEGACY_WISHLIST_KEY, []);
+}
+
 export function StoreProvider({ children }) {
-  const [cart, setCart] = useState(() => readStored(CART_KEY, []));
-  const [wishlist, setWishlist] = useState(() => readStored(WISHLIST_KEY, []));
+  const { t, lang } = useI18n();
+  const [cart, setCart] = useState(initialCart);
+  const [wishlist, setWishlist] = useState(initialWishlist);
   const [toasts, setToasts] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const nextId = useRef(0);
+  const userKey = useRef(getUserKey());
 
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch {
+      /* storage may be unavailable */
+    }
   }, [cart]);
 
   useEffect(() => {
-    localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+    try {
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+    } catch {
+      /* storage may be unavailable */
+    }
   }, [wishlist]);
 
+  useEffect(() => {
+    let alive = true;
+    fetchWishlist(userKey.current)
+      .then((data) => {
+        if (!alive || !Array.isArray(data?.productIds)) return;
+        setWishlist((list) => [...new Set([...list, ...data.productIds])]);
+      })
+      .catch(() => {
+        /* the local wishlist still works without the API */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const dismissToast = useCallback((id) => {
-    setToasts((list) => list.filter((t) => t.id !== id));
+    setToasts((list) => list.filter((item) => item.id !== id));
   }, []);
 
   const toast = useCallback(
@@ -56,7 +124,8 @@ export function StoreProvider({ children }) {
           ...list,
           {
             id: product.id,
-            name: product.name,
+            name_en: product.name_en || product.name || '',
+            name_fa: product.name_fa || product.name_en || product.name || '',
             brand: product.brand,
             image: product.image,
             type: product.type,
@@ -65,9 +134,9 @@ export function StoreProvider({ children }) {
           },
         ];
       });
-      toast(`${product.brand} ${product.name} added to cart`, 'success');
+      toast(t('toast.added', { name: `${product.brand} ${productName(product, lang)}` }), 'success');
     },
-    [toast],
+    [toast, t, lang],
   );
 
   const setQty = useCallback((id, qty) => {
@@ -81,25 +150,29 @@ export function StoreProvider({ children }) {
   const removeFromCart = useCallback(
     (id) => {
       setCart((list) => list.filter((item) => item.id !== id));
-      toast('Removed from cart');
+      toast(t('toast.removed'));
     },
-    [toast],
+    [toast, t],
   );
 
   const clearCart = useCallback(() => setCart([]), []);
 
   const toggleWishlist = useCallback(
     (product) => {
-      setWishlist((list) => {
-        const saved = list.includes(product.id);
-        toast(
-          saved ? `${product.name} removed from wishlist` : `${product.name} saved to wishlist`,
-          saved ? 'default' : 'success',
-        );
-        return saved ? list.filter((id) => id !== product.id) : [...list, product.id];
+      const saved = wishlist.includes(product.id);
+      const name = `${product.brand} ${productName(product, lang)}`;
+      setWishlist((list) =>
+        saved ? list.filter((id) => id !== product.id) : [...list, product.id],
+      );
+      toast(saved ? t('toast.wishRemoved', { name }) : t('toast.wishSaved', { name }), saved ? 'default' : 'success');
+      const sync = saved
+        ? deleteWishlistItem(userKey.current, product.id)
+        : saveWishlistItem(userKey.current, product.id);
+      sync.catch(() => {
+        /* the local wishlist remains the source of truth if the API is unavailable */
       });
     },
-    [toast],
+    [wishlist, toast, t, lang],
   );
 
   const count = cart.reduce((sum, item) => sum + item.qty, 0);

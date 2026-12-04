@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchOrder, money } from '../api.js';
+import { fetchOrder } from '../api.js';
+import { useI18n } from '../i18n.jsx';
 import ProductArt from '../components/ProductArt.jsx';
 import { IconCheck } from '../components/icons.jsx';
 
 export default function OrderSuccess() {
   const { id } = useParams();
+  const { t, lang, money } = useI18n();
   const [order, setOrder] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let alive = true;
     fetchOrder(id)
       .then((data) => alive && setOrder(data))
-      .catch(() => alive && setError('We could not find that order.'));
+      .catch(() => alive && setError(true));
     return () => {
       alive = false;
     };
@@ -23,10 +25,10 @@ export default function OrderSuccess() {
     return (
       <div className="page">
         <div className="shell empty-state">
-          <h1>Order not found</h1>
-          <p className="muted">{error}</p>
+          <h1>{t('success.notFound')}</h1>
+          <p className="muted">{t('success.notFoundText')}</p>
           <Link to="/bikes" className="btn btn-primary">
-            Back to bikes
+            {t('detail.backToBikes')}
           </Link>
         </div>
       </div>
@@ -45,24 +47,28 @@ export default function OrderSuccess() {
     );
   }
 
+  const itemName = (item) => (lang === 'fa' ? item.name_fa : item.name_en) || item.name_en || item.name;
+
   return (
     <div className="page">
       <div className="shell success-wrap">
         <div className="success-mark" aria-hidden="true">
           <IconCheck width={34} height={34} />
         </div>
-        <p className="eyebrow">Order {order.id}</p>
+        <p className="eyebrow">{t('success.order', { id: order.id })}</p>
         <h1 className="page-title">
-          You&apos;re on the <span className="accent">grid</span>
+          {t('success.title1')} <span className="accent">{t('success.title2')}</span>
         </h1>
         <p className="page-lede">
-          Thanks {order.customerName.split(' ')[0]} — your demonstration order has been recorded. A confirmation would
-          normally land in {order.email}, but this is a demo: no email is sent and no payment was processed.
+          {t('success.text', {
+            name: order.customerName.split(' ')[0],
+            email: order.email,
+          })}
         </p>
 
         <div className="success-grid">
           <div className="panel">
-            <h2 className="summary-title">Order details</h2>
+            <h2 className="summary-title">{t('success.details')}</h2>
             <ul className="summary-lines">
               {order.items.map((item) => (
                 <li key={item.id}>
@@ -72,7 +78,7 @@ export default function OrderSuccess() {
                   </div>
                   <div className="summary-item">
                     <strong>
-                      {item.brand} {item.name}
+                      {item.brand} {itemName(item)}
                     </strong>
                     <span className="tiny muted">
                       {item.qty} × {money(item.price)}
@@ -83,31 +89,33 @@ export default function OrderSuccess() {
               ))}
             </ul>
             <div className="row-between summary-total">
-              <span>Total</span>
+              <span>{t('common.total')}</span>
               <strong>{money(order.total)}</strong>
             </div>
           </div>
 
           <div className="panel">
-            <h2 className="summary-title">Delivery</h2>
-            <p className="muted tiny">Shipping to</p>
+            <h2 className="summary-title">{t('success.delivery')}</h2>
+            <p className="muted tiny">{t('success.shippingTo')}</p>
             <p>{order.address}</p>
             <p className="muted tiny" style={{ marginTop: 16 }}>
-              Status
+              {t('success.status')}
             </p>
-            <p className="status-pill">{order.status}</p>
+            <p className="status-pill">
+              {order.status === 'demo-pending' ? t('success.statusPending') : order.status}
+            </p>
             <p className="tiny muted" style={{ marginTop: 16 }}>
-              This record exists only in the demo database. No goods will ship and no charge was made.
+              {t('success.note')}
             </p>
           </div>
         </div>
 
         <div className="empty-actions">
           <Link to="/bikes" className="btn btn-primary">
-            Keep browsing
+            {t('success.keep')}
           </Link>
           <Link to="/" className="btn btn-ghost">
-            Back home
+            {t('common.backHome')}
           </Link>
         </div>
       </div>
